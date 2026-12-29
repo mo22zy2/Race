@@ -1,0 +1,61 @@
+using UnityEngine;
+
+namespace Racing
+{
+    /// <summary>
+    /// Follows one car and draws half of the screen (Player 1 = left, Player 2 = right).
+    /// </summary>
+    [RequireComponent(typeof(Camera))]
+    public class SplitScreenFollowCamera : MonoBehaviour
+    {
+        [SerializeField, Range(1, 2)]
+        private int playerIndex = 1;
+
+        [SerializeField] private Transform target;
+        [SerializeField] private Vector3 offset = new Vector3(0f, 5.5f, -10f);
+        [SerializeField] private float lookAhead = 4f;
+        [SerializeField] private float positionSmoothing = 8f;
+        [SerializeField] private float rotationSmoothing = 10f;
+
+        private Camera cam;
+
+        private void Awake()
+        {
+            cam = GetComponent<Camera>();
+            cam.rect = playerIndex == 1
+                ? new Rect(0f, 0f, 0.5f, 1f)
+                : new Rect(0.5f, 0f, 0.5f, 1f);
+
+            // Unity allows only one active AudioListener.
+            AudioListener listener = GetComponent<AudioListener>();
+            if (listener != null && playerIndex != 1)
+                listener.enabled = false;
+        }
+
+        private void LateUpdate()
+        {
+            if (target == null)
+                return;
+
+            Vector3 desiredPosition = target.position + target.rotation * offset;
+            float t = 1f - Mathf.Exp(-positionSmoothing * Time.deltaTime);
+            transform.position = Vector3.Lerp(transform.position, desiredPosition, t);
+
+            Vector3 lookPoint = target.position + target.forward * lookAhead + Vector3.up * 1.2f;
+            Quaternion desiredRotation = Quaternion.LookRotation(lookPoint - transform.position);
+            float r = 1f - Mathf.Exp(-rotationSmoothing * Time.deltaTime);
+            transform.rotation = Quaternion.Slerp(transform.rotation, desiredRotation, r);
+        }
+
+        /// <summary>Used by the race manager to point a camera at a respawning car immediately.</summary>
+        public void SnapToTarget()
+        {
+            if (target == null)
+                return;
+
+            transform.position = target.position + target.rotation * offset;
+            transform.rotation = Quaternion.LookRotation(
+                target.position + target.forward * lookAhead + Vector3.up * 1.2f - transform.position);
+        }
+    }
+}
