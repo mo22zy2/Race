@@ -19,6 +19,8 @@ namespace Racing
 
         private Camera cam;
 
+        public int PlayerIndex => playerIndex;
+
         private void Awake()
         {
             cam = GetComponent<Camera>();
