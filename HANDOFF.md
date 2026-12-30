@@ -71,8 +71,13 @@
 - Press Play: drive each car through `Checkpoint_1` first, then back through `StartFinish` to complete a lap; after 2 laps, controls lock and the first finisher is the winner. Drive off the ground cube to verify respawn at `Checkpoint_1` (or the start gate before any checkpoint).
 - To test power-ups: add `PowerUpState` to both cars; place trigger cubes with `PowerUpPickup` set to `Nitro`, `Shield` and `SlowTrap`, plus a pad with `JumpPad`. Drive over each: nitro raises top speed, slow lowers it, shield blocks slow traps, and the jump pad launches the car into the air.
 
-### Task 6 — Hand-built test track and car prefabs (Editor instructions; no generator scripts)
-All work below is done by hand in the Unity Editor using imported Kenney.nl FBX assets.
+### Task 6 — Hand-built test track and car prefabs (DONE; built by hand in Unity Editor / MCP, no generator scripts)
+- `Assets/Prefabs/Car_P1.prefab` and `Car_P2.prefab`: imported Kenney `raceCarRed.fbx` / `raceCarGreen.fbx` as child meshes (scaled uniformly to `0.178`, ~2.4 units long, centred over the root, nose +Z), Rigidbody mass 120 with Freeze Rotation X/Z (constraints 80), Box Collider `1.4 × 0.9 × 2.4` at `(0, 0.4, 0)`, and all Dev A scripts attached.
+- `Assets/Scenes/TestTrack.unity`: closed 20-tile Kenney road loop (16 `roadStraight`, 4 `roadCornerLarge`) with a `roadRamp` + 4-unit jump gap + shortened landing tile on the top straight, 4 barriers, 4 flags, 4 checkpoints (`StartFinish` order 0, `Checkpoint_1..3` orders 1..3, each with a `Respawn` child), `Pickup_Nitro`, `Pickup_Shield`, `Pickup_SlowTrap`, `JumpPad_Gap` with distinct materials in `Assets/Materials/`, two car prefab instances at `(-2, 1.2, 2)` and `(2, 1.2, 2)`, `Camera_P1`/`Camera_P2` with assigned targets, Directional Light, and `RaceManager` (`Total Laps = 3`). Added to Build Settings.
+- Generate Colliders enabled on road FBX importers (`addCollider = true`) so all road tiles have Mesh Colliders.
+- All references verified via Unity MCP: camera targets, checkpoint respawn points, car respawn start points, Rigidbody constraints.
+
+**Editor steps used (reproducible by hand):**
 
 **A. Car prefabs (`Assets/Prefabs/Car_P1.prefab`, `Car_P2.prefab`)**
 1. In `Assets/Models/Kenney_RacingKit/FBX format/`, select `raceCarRed.fbx`. In the Model Importer: **Convert Units** ✓, **Rig → Animation Type: None**, **Materials → Use External Materials (Legacy)**, click Apply. Repeat for `raceCarGreen.fbx`.
@@ -100,7 +105,7 @@ All work below is done by hand in the Unity Editor using imported Kenney.nl FBX 
 - None in game scripts. Unity MCP WebSocket can drop while the Editor is unfocused/locked; reconnect is automatic, but avoid large embedded screenshots through MCP.
 
 ## Next
-- Finish Task 2 verification, then Task 3 (split-screen follow cameras), Task 4 (checkpoints, respawn, RaceManager), Task 5 (power-ups), Task 6 (hand-built test track and car prefabs with step-by-step Editor instructions).
+- Dev B: manual Play-mode verification of TestTrack; then Track 1 (SkyRoads 5-3) and Track 2 (SkyRoads 6-1) once the user supplies screenshots; menus, HUD, SFX, VFX, build and 1-page PDF report. See `PROGRESS.md` for the full requirement checklist.
 
 ## Oral defense notes (Dev A)
 - **No WheelCollider:** `CarController` applies `AddForce` along `transform.forward` in `FixedUpdate`, steers with `rb.MoveRotation` around Y scaled by forward speed (no turning while stationary; steering reverses when driving backwards), and cancels lateral velocity for arcade grip; Freeze Rotation X/Z stops tipping.
