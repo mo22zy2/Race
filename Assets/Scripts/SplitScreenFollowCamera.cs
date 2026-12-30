@@ -12,9 +12,9 @@ namespace Racing
         private int playerIndex = 1;
 
         [SerializeField] private Transform target;
-        [SerializeField] private Vector3 offset = new Vector3(0f, 5.5f, -10f);
-        [SerializeField] private float lookAhead = 4f;
-        [SerializeField] private float positionSmoothing = 8f;
+        [SerializeField] private Vector3 offset = new Vector3(0f, 3.8f, -7.8f);
+        [SerializeField] private float lookAhead = 6f;
+        [SerializeField] private float positionSmoothing = 9f;
         [SerializeField] private float rotationSmoothing = 10f;
 
         private Camera cam;
@@ -32,6 +32,23 @@ namespace Racing
             AudioListener listener = GetComponent<AudioListener>();
             if (listener != null && playerIndex != 1)
                 listener.enabled = false;
+        }
+
+        private void Start()
+        {
+            if (target == null)
+            {
+                foreach (CarProgress car in FindObjectsOfType<CarProgress>())
+                {
+                    if (car.PlayerIndex == playerIndex)
+                    {
+                        target = car.transform;
+                        break;
+                    }
+                }
+            }
+
+            SnapToTarget();
         }
 
         private void LateUpdate()

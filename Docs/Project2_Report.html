@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Project 2 Report — Multiplayer 3D Racing Game</title>
+<style>
+  @page { size: A4; margin: 9mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 8.5pt;
+    line-height: 1.24;
+    color: #1e293b;
+    margin: 0;
+  }
+  header {
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  h1 {
+    font-size: 14pt;
+    margin: 0;
+    color: #0f172a;
+    letter-spacing: -0.2px;
+  }
+  .meta {
+    text-align: right;
+    font-size: 7.9pt;
+    color: #475569;
+  }
+  h2 {
+    font-size: 9.1pt;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #0f172a;
+    border-left: 3px solid #2563eb;
+    padding-left: 6px;
+    margin: 6px 0 3px 0;
+  }
+  p { margin: 1px 0 3px 0; }
+  ul { margin: 2px 0 3px 15px; padding: 0; }
+  li { margin-bottom: 1.5px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.5pt;
+    margin-top: 2px;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 2px 4px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7.7pt;
+    color: #1d4ed8;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 5px 7px;
+  }
+  .box h3 {
+    margin: 0 0 3px 0;
+    font-size: 8.7pt;
+    color: #0f172a;
+  }
+  a { color: #2563eb; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>SkyRoads Racing — Multiplayer 3D Racing Game</h1>
+    <p style="color:#475569; margin:2px 0 0 0;">Unity 2022.3.62f2 LTS (URP) &bull; Local 2-Player Split-Screen &bull; Rigidbody Arcade Physics</p>
+  </div>
+  <div class="meta">
+    <strong>CS (General) &ndash; Section 5</strong><br>
+    Track 1: SkyRoads World 5-3<br>
+    Track 2: SkyRoads World 6-1
+  </div>
+</header>
+
+<h2>1. Asset Sources &amp; References</h2>
+<table>
+  <tr>
+    <th style="width:24%;">Asset / Reference</th>
+    <th style="width:36%;">Source Link</th>
+    <th>Usage in Project</th>
+  </tr>
+  <tr>
+    <td><strong>Kenney Car Kit (CC0)</strong></td>
+    <td><a href="https://kenney.nl/assets/car-kit">kenney.nl/assets/car-kit</a></td>
+    <td>3D vehicle models &amp; props imported in <code>Assets/Models/Kenney_CarKit/</code>.</td>
+  </tr>
+  <tr>
+    <td><strong>Kenney Racing Kit (CC0)</strong></td>
+    <td><a href="https://kenney.nl/assets/racing-kit">kenney.nl/assets/racing-kit</a></td>
+    <td><code>raceCarRed.fbx</code>, <code>raceCarGreen.fbx</code>, modular roads, corners, ramps, barriers, and flags.</td>
+  </tr>
+  <tr>
+    <td><strong>Custom SFX Audio</strong></td>
+    <td>Original synthesized WAV files (<code>Assets/Audio/</code>)</td>
+    <td><code>engine_loop.wav</code>, <code>pickup.wav</code>, <code>collision.wav</code>, <code>respawn.wav</code> (royalty-free / original).</td>
+  </tr>
+  <tr>
+    <td><strong>SkyRoads Reference</strong></td>
+    <td><a href="https://skyroads.org">skyroads.org</a> &amp; <a href="https://github.com/ammaarreshi/SkyRoads-Codex">SkyRoads-Codex</a></td>
+    <td>Reference layouts for World 5-3 (road 14) and World 6-1 (road 15) adapted into closed loop tracks.</td>
+  </tr>
+</table>
+
+<h2>2. Custom C# Scripts (<code>Assets/Scripts/</code> &mdash; No World-Builder Scripts)</h2>
+<div class="two-col">
+  <table>
+    <tr><th style="width:38%;">Script</th><th>Role</th></tr>
+    <tr><td><code>PlayerInputReader</code></td><td>Reads P1 (WASD) and P2 (Arrow keys) independently using <code>KeyCode</code> checks.</td></tr>
+    <tr><td><code>CarController</code></td><td>Rigidbody arcade physics (drive, brake, speed-scaled steer, grip, downforce, jump/reset API).</td></tr>
+    <tr><td><code>SplitScreenFollowCamera</code></td><td>Assigns left/right viewport halves, smooth follow/snap, disables duplicate <code>AudioListener</code>.</td></tr>
+    <tr><td><code>Checkpoint</code></td><td>Trigger gate registering ordered checkpoint passage and supplying a safe respawn transform.</td></tr>
+    <tr><td><code>CarProgress</code></td><td>Validates checkpoint order, counts laps, tracks race time, progress score, and finish events.</td></tr>
+    <tr><td><code>CarRespawn</code></td><td>Detects falls below threshold Y and resets the car &amp; camera to the last checkpoint.</td></tr>
+    <tr><td><code>RaceManager</code></td><td>Tracks live race positions, display laps, timer, finish control lock, and winner events.</td></tr>
+    <tr><td><code>PowerUpType</code></td><td>Enum defining <code>Nitro</code>, <code>Shield</code>, and <code>SlowTrap</code> collectibles/hazards.</td></tr>
+    <tr><td><code>PowerUpState</code></td><td>Manages per-car effect timers, speed multiplier, and shield protection against slow traps.</td></tr>
+    <tr><td><code>PowerUpPickup</code></td><td>Trigger-based collectible/hazard with timed hide and respawn.</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:38%;">Script</th><th>Role</th></tr>
+    <tr><td><code>JumpPad</code></td><td>Trigger pad launching a car over SkyRoads gaps via <code>ApplyJumpImpulse</code>.</td></tr>
+    <tr><td><code>MenuNavigation</code></td><td>Controls Main Menu, Track Selection, How to Play, Pause state (<code>IsPaused</code>), and scene loading.</td></tr>
+    <tr><td><code>MenuButton</code></td><td>Connects UI Buttons to <code>MenuNavigation</code> actions with safe null checks.</td></tr>
+    <tr><td><code>RaceHUD</code></td><td>Updates per-player speed (km/h), lap, position, timer, and active power-up label.</td></tr>
+    <tr><td><code>RaceUIController</code></td><td>Handles Escape pause toggle and displays win/lose banner when the race ends.</td></tr>
+    <tr><td><code>EngineAudio</code></td><td>Plays looped engine audio with pitch mapped to car speed up to 120 km/h.</td></tr>
+    <tr><td><code>EffectAudio</code></td><td>Plays pickup, collision, and respawn one-shot SFX via gameplay events.</td></tr>
+    <tr><td><code>NitroFlames</code></td><td>Controls exhaust <code>ParticleSystem</code> emission while nitro boost is active.</td></tr>
+    <tr><td><code>TireSmoke</code></td><td>Controls rear-wheel <code>ParticleSystem</code> smoke while grounded and steering or braking at speed.</td></tr>
+  </table>
+</div>
+
+<h2>3. Track &amp; Feature Summary</h2>
+<ul>
+  <li><strong>Scenes:</strong> <code>MainMenu</code> (Start Race, Track Selection, How to Play, Quit), <code>Track1_World5_3</code> (S-curve funnel, gaps, barriers, tunnel gauntlet), <code>Track2_World6_1</code> (twin side rails, speed field, central diamond gap), and <code>TestTrack</code> (Dev A baseline loop).</li>
+  <li><strong>Gameplay &amp; UI:</strong> Local 2-player split-screen, ordered checkpoints &amp; automatic fall respawn, 4 interactive power-ups/pads (Nitro, Shield, Slow Trap, Jump Pad), Pause menu (Escape), Winner/Loser screen with Race Again &amp; Main Menu buttons.</li>
+  <li><strong>Manual Scene Construction:</strong> All scenes and car prefabs (<code>Car_P1.prefab</code>, <code>Car_P2.prefab</code>) were assembled inside the Unity Editor using imported Kenney 3D models. Zero procedural level or scene-generator scripts were used.</li>
+</ul>
+
+<h2>4. Team Member Contributions</h2>
+<div class="two-col">
+  <div class="box">
+    <h3>Developer A &mdash; Core Systems &amp; Physics</h3>
+    <ul>
+      <li>Unity 2022.3 LTS URP setup, folder layout, <code>.gitignore</code>, Git LFS, and Kenney CC0 asset imports.</li>
+      <li>Two-player input &amp; Rigidbody arcade controller (<code>PlayerInputReader</code>, <code>CarController</code>).</li>
+      <li>Split-screen camera system (<code>SplitScreenFollowCamera</code>).</li>
+      <li>Checkpoints, respawn, race loop &amp; power-ups (<code>Checkpoint</code>, <code>CarProgress</code>, <code>CarRespawn</code>, <code>RaceManager</code>, <code>PowerUp*</code>, <code>JumpPad</code>).</li>
+      <li>Car prefabs (<code>Car_P1</code>, <code>Car_P2</code>) and hand-built <code>TestTrack.unity</code>.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Developer B &mdash; Tracks, UI, Audio, VFX &amp; Final Delivery</h3>
+    <ul>
+      <li>Verified Dev A's systems and fixed the finish-line lap counting bug in <code>CarProgress.PassCheckpoint</code>.</li>
+      <li>Built <code>MainMenu</code>, <code>Track1_World5_3</code> (SkyRoads 5-3), and <code>Track2_World6_1</code> (SkyRoads 6-1) loop tracks.</li>
+      <li>Implemented UI &amp; HUD scripts (<code>MenuNavigation</code>, <code>MenuButton</code>, <code>RaceHUD</code>, <code>RaceUIController</code>) plus pause/win-lose fixes.</li>
+      <li>Implemented SFX &amp; VFX scripts (<code>EngineAudio</code>, <code>EffectAudio</code>, <code>NitroFlames</code>, <code>TireSmoke</code>) and original WAV SFX assets.</li>
+      <li>Documentation, testing checklist, and this 1-page technical PDF report.</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>

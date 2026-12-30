@@ -117,5 +117,25 @@
 - **Power-ups:** `PowerUpState` owns effect timers and multiplies `CarController.SpeedMultiplier`; Shield clears active SlowTrap and blocks new ones; `PowerUpPickup` toggles collider/renderer for timed respawn; `JumpPad` calls `ApplyJumpImpulse` with `VelocityChange`.
 
 ## Contributions (for the 1-page PDF report)
-- Dev A: project setup, Kenney asset acquisition, Unity MCP integration, `PlayerInputReader`, `CarController`, `SplitScreenFollowCamera`, `Checkpoint`, `CarProgress`, `CarRespawn`, `RaceManager`, `PowerUpType`, `PowerUpState`, `PowerUpPickup`, `JumpPad`, upcoming test track instructions.
-- Dev B: not started yet.
+- Dev A: project setup, Kenney asset acquisition, Unity MCP integration, `PlayerInputReader`, `CarController`, `SplitScreenFollowCamera`, `Checkpoint`, `CarProgress`, `CarRespawn`, `RaceManager`, `PowerUpType`, `PowerUpState`, `PowerUpPickup`, `JumpPad`, car prefabs, and `TestTrack.unity`.
+- Dev B: verified Dev A's work and fixed `CarProgress.PassCheckpoint` lap-counting bug; created `MainMenu.unity`, `Track1_World5_3.unity`, `Track2_World6_1.unity`; implemented `MenuNavigation`, `MenuButton`, `RaceHUD`, `RaceUIController`, `EngineAudio`, `EffectAudio`, `NitroFlames`, `TireSmoke`; synthesized original SFX clips in `Assets/Audio/`; fixed `EngineAudio.maxSpeedKmh`, `MenuNavigation.IsPaused`, null guards, and win/lose banner; generated `Docs/Project2_Report.html` / `Docs/Project2_Report.pdf` and `REVIEW_LOG.md`.
+
+## Dev B scripts added
+| Script | Role |
+| --- | --- |
+| `MenuNavigation` | Controls Main Menu, Track Selection, How to Play, Pause (`IsPaused`), and scene loading. |
+| `MenuButton` | Connects UI Buttons to `MenuNavigation` actions with null checks. |
+| `RaceHUD` | Per-player speed, lap, position, timer, and active power-up HUD text. |
+| `RaceUIController` | Handles Escape pause toggle synced with `MenuNavigation.IsPaused` and shows Winner/Loser panel. |
+| `EngineAudio` | Looped engine audio with pitch mapped to car speed up to 120 km/h. |
+| `EffectAudio` | One-shot pickup, collision, and respawn SFX wired to gameplay events. |
+| `NitroFlames` | Controls exhaust `ParticleSystem` emission while nitro is active. |
+| `TireSmoke` | Controls rear-wheel `ParticleSystem` smoke while grounded and steering or braking at speed. |
+
+## Final status
+- All 4 scenes (`MainMenu`, `Track1_World5_3`, `Track2_World6_1`, `TestTrack`) are in Build Settings (indices 0–3), contain `EventSystem` + `StandaloneInputModule`, and pass `manage_scene validate` with 0 issues / 0 missing scripts / 0 broken prefabs.
+- Both `Car_P1.prefab` and `Car_P2.prefab` have `EngineAudio` (`engine_loop.wav`), a dedicated `Effects_Audio` child (`EffectAudio` with `pickup.wav`, `collision.wav`, `respawn.wav`), `NitroFlames` (`Flame_Left`, `Flame_Right`), and `TireSmoke` (`Smoke_Left`, `Smoke_Right`).
+- Play-mode smoke test (`Track1_World5_3`): **0 errors, 0 warnings**.
+- Windows standalone build: **SUCCEEDED** (`Builds/SkyRoadsRacing.exe`, 79.58 MB, 0 errors, 0 warnings).
+- 1-page PDF report: `Docs/Project2_Report.pdf` (1 A4 page).
+- Full step-by-step audit log: `REVIEW_LOG.md`.

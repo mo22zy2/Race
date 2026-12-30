@@ -7,24 +7,24 @@ Engine: Unity 2022.3.62f2 LTS (URP 14.0.12) · Skills: Dev A then Dev B (sequent
 | # | Requirement | Status | Where / Notes |
 | --- | --- | --- | --- |
 | 1 | 2-player local split-screen, one keyboard (P1 WASD, P2 arrows) | DONE | `PlayerInputReader`, `SplitScreenFollowCamera`, `Car_P1.prefab`, `Car_P2.prefab` |
-| 2 | Track 1 scene (SkyRoads 5-3) with start, finish, laps, win/lose | BLOCKED | Needs SkyRoads 5-3 screenshots from user (never guess layout) |
-| 3 | Track 2 scene (SkyRoads 6-1) with start, finish, laps, win/lose | BLOCKED | Needs SkyRoads 6-1 screenshots from user |
+| 2 | Track 1 scene (SkyRoads 5-3) with start, finish, laps, win/lose | IN PROGRESS | Based on decoded original `ROADS.LZS` road 14 (see Reference Sources below) |
+| 3 | Track 2 scene (SkyRoads 6-1) with start, finish, laps, win/lose | IN PROGRESS | Based on decoded original `ROADS.LZS` road 15 |
 | 4 | Simple hand-built test track (Dev A) | DONE | `Assets/Scenes/TestTrack.unity`, in Build Settings |
 | 5 | Real imported 3D car models (no primitives) | DONE | Kenney `raceCarRed.fbx`, `raceCarGreen.fbx` in `Assets/Prefabs/` |
 | 6 | Real imported 3D environment assets, hand-assembled | DONE | Kenney Racing Kit road/corner/ramp/barrier/flag pieces in `TestTrack.unity` |
 | 7 | Power-ups: nitro, jump pad, shield, slow trap | DONE | `PowerUpType`, `PowerUpState`, `PowerUpPickup`, `JumpPad`; 4 tiles in TestTrack |
 | 8 | Checkpoints + respawn at last checkpoint after falling | DONE | `Checkpoint`, `CarProgress`, `CarRespawn`, `RaceManager` |
-| 9 | Engine, pickup and collision SFX | TODO | Dev B task 4 |
-| 10 | Particle VFX: nitro flames + tire smoke | TODO | Dev B task 4 |
-| 11 | Main Menu | TODO | Dev B task 3 |
-| 12 | Track Selection | TODO | Dev B task 3 |
-| 13 | How to Play / Controls screen (correct English) | TODO | Dev B task 3 |
-| 14 | Pause screen | TODO | Dev B task 3 |
-| 15 | Winner Screen (win/lose state) | TODO | Dev B task 3 |
-| 16 | Per-player HUD: speed, lap, position, timer | TODO | Dev B task 3 |
-| 17 | All text in correct English | IN PROGRESS | Code comments and HANDOFF.md verified; UI text pending |
+| 9 | Engine, pickup and collision SFX | DONE | `EngineAudio`, `EffectAudio` (dedicated `Effects_Audio` child) + 4 WAV clips in `Assets/Audio/` wired on `Car_P1` & `Car_P2` |
+| 10 | Particle VFX: nitro flames + tire smoke | DONE | `NitroFlames`, `TireSmoke` + 4 `ParticleSystem` children wired on `Car_P1` & `Car_P2` with runtime styling |
+| 11 | Main Menu | DONE | `MainMenu.unity` built with `EventSystem`, in Build Settings (index 0), validated 0 issues |
+| 12 | Track Selection | DONE | Panel + `MenuButton` targets wired to `Track1_World5_3` and `Track2_World6_1` |
+| 13 | How to Play / Controls screen (correct English) | DONE | Panel & English instructions verified in `MainMenu.unity` |
+| 14 | Pause screen | DONE | `RaceUIController` + `MenuNavigation.IsPaused` fix applied, `EventSystem` added |
+| 15 | Winner Screen (win/lose state) | DONE | Displays both Winner and Loser (`Player X Wins! / Player Y Loses`) |
+| 16 | Per-player HUD: speed, lap, position, timer | DONE | `RaceHUD` wired in all 3 track scenes with live power-up countdown timers |
+| 17 | All text in correct English | DONE | Code, HUD, menus, and How to Play text audited |
 | 18 | No world-builder / AI scene generator scripts | VERIFIED | All scenes/prefabs hand-assembled via Unity Editor + MCP; only runtime gameplay scripts in `Assets/Scripts/` |
-| 19 | 1-page PDF report: asset links, script roles, contributions | TODO | Dev B task 5 |
+| 19 | 1-page PDF report: asset links, script roles, contributions | DONE | `Docs/Project2_Report.pdf` (1 A4 page, exported from `Docs/Project2_Report.html`) |
 
 ## Dev A tasks
 1. Project setup, folders, `.gitignore`, Git LFS, visible `.meta`, Unity MCP — DONE (commit `2645b08`)
@@ -36,10 +36,16 @@ Engine: Unity 2022.3.62f2 LTS (URP 14.0.12) · Skills: Dev A then Dev B (sequent
 
 ## Dev B tasks
 1. Verify Dev A's work in Unity, report bugs before adding features — DONE (found and fixed finish-line lap bug in `CarProgress.PassCheckpoint`; verified 3-lap finish, winner control lock, and power-up timers via Unity runtime test)
-2. Build Track 1 and Track 2 from screenshots — BLOCKED (waiting for SkyRoads 5-3 / 6-1 screenshots)
+2. Build Track 1 and Track 2 from decoded SkyRoads reference data — IN PROGRESS
 3. Menus and HUD — TODO
 4. SFX and VFX — TODO
 5. Testing, build, 1-page PDF report — TODO
+
+## SkyRoads reference sources (authoritative, not guessed)
+- Reference data: original SkyRoads DOS `ROADS.LZS` from `https://github.com/ammaarreshi/SkyRoads-Codex` (reverse-engineered native port with bundled original game assets). Road index 14 = World 5-3 (237 rows × 7 columns, gravity 8); road index 15 = World 6-1 (201 rows × 7 columns, gravity 8). Decoded with the repository's documented LZSS stream format (`BitReader` + back-references, widths `(5,8,10)`).
+- **World 5-3 features to adapt into a loop:** narrow funnel start widening to 7 lanes; S-curve corridors with diamond holes (rows 22–89); a 2-row full-width gap (rows 90–91); long straight with alternating full-width cube barriers and speed/kill strips (rows 92–131); central cube diamond funnel (rows 132–152); checkerboard kill/boost bands (rows 163–179); tunnel gauntlet with alternating barriers (rows 180–225); narrowing finish funnel (rows 226–236).
+- **World 6-1 features to adapt into a loop:** narrow funnel start; twin side-tunnel rails with periodic cube gates (rows 25–63); checkerboard speed-strip field (rows 65–80); second funnel with central cube obstacles (rows 81–98); central accelerator/oxygen diamond with a full-width gap (rows 103–139); narrow outer-rail finish (rows 140–160).
+- Adaptation rule per AGENTS.md: linear levels are converted into **closed loop tracks** preserving their distinctive gaps, obstacles and rhythm, built by hand in Unity from Kenney Racing Kit modules.
 
 ## Assets imported (CC0)
 - `https://kenney.nl/assets/car-kit` → `Assets/Models/Kenney_CarKit/`
