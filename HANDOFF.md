@@ -102,7 +102,8 @@
 10. Press Play: P1 `WASD`, P2 arrows; verify nitro boost, shield blocking slow trap, jump over the gap, falling → respawn at last checkpoint, lap counting and winner screen state.
 
 ## Known bugs
-- None in game scripts. Unity MCP WebSocket can drop while the Editor is unfocused/locked; reconnect is automatic, but avoid large embedded screenshots through MCP.
+- Fixed during Dev B verification: `CarProgress.PassCheckpoint` originally checked `index == nextExpectedIndex` before the finish-line case; since both are `0` at the finish gate, laps never counted. Finish-line handling now runs first, and a 3-lap win + winner control lock was verified at runtime in `TestTrack`.
+- Unity MCP WebSocket can drop while the Editor is unfocused/locked; reconnect is automatic, and a fresh Editor launch restores Play-mode responsiveness.
 
 ## Next
 - Dev B: manual Play-mode verification of TestTrack; then Track 1 (SkyRoads 5-3) and Track 2 (SkyRoads 6-1) once the user supplies screenshots; menus, HUD, SFX, VFX, build and 1-page PDF report. See `PROGRESS.md` for the full requirement checklist.

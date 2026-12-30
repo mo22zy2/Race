@@ -75,13 +75,6 @@ namespace Racing
             if (!initialized || Finished)
                 return;
 
-            if (index == nextExpectedIndex)
-            {
-                LastRespawnPoint = respawnPoint;
-                nextExpectedIndex = index == lastIntermediateIndex ? 0 : index + 1;
-                return;
-            }
-
             // The start/finish gate (order 0) completes a lap only after every checkpoint in that lap.
             if (index == 0 && nextExpectedIndex == 0)
             {
@@ -98,6 +91,13 @@ namespace Racing
                 {
                     LapCompleted?.Invoke(this);
                 }
+                return;
+            }
+
+            if (index == nextExpectedIndex)
+            {
+                LastRespawnPoint = respawnPoint;
+                nextExpectedIndex = index == lastIntermediateIndex ? 0 : index + 1;
             }
         }
 

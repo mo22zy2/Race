@@ -35,7 +35,7 @@ Engine: Unity 2022.3.62f2 LTS (URP 14.0.12) · Skills: Dev A then Dev B (sequent
 6. Car prefabs + hand-built `TestTrack.unity` — DONE (`8a551a7` + next commit)
 
 ## Dev B tasks
-1. Verify Dev A's work in Unity, report bugs before adding features — IN PROGRESS (Play-mode manual test pending)
+1. Verify Dev A's work in Unity, report bugs before adding features — DONE (found and fixed finish-line lap bug in `CarProgress.PassCheckpoint`; verified 3-lap finish, winner control lock, and power-up timers via Unity runtime test)
 2. Build Track 1 and Track 2 from screenshots — BLOCKED (waiting for SkyRoads 5-3 / 6-1 screenshots)
 3. Menus and HUD — TODO
 4. SFX and VFX — TODO
@@ -47,4 +47,5 @@ Engine: Unity 2022.3.62f2 LTS (URP 14.0.12) · Skills: Dev A then Dev B (sequent
 
 ## Known issues
 - Unity MCP WebSocket can drop during Play mode; it reconnects automatically. Use Editor UI / Play mode for gameplay testing.
-- Play-mode runtime verification of `RaceManager` / `PowerUpState` has not yet been confirmed by the user in Unity.
+- Unity Play-mode MCP calls are reliable after a fresh Editor launch; `execute_code` compiles in-memory and can reset Play-mode state between calls, so runtime tests should initialize state within one call.
+- Manual keyboard driving test of `TestTrack` still recommended for final sign-off.
