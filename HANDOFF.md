@@ -30,6 +30,13 @@
 - `Assets/Scripts/RaceManager.cs` — finds hand-placed checkpoints and cars, computes live positions and display lap, tracks `RaceTime`, disables car controls on finish, and exposes `WinnerDecided`.
 - All 7 scripts validate with 0 warnings/0 errors via Unity MCP `validate_script`.
 
+### Task 5 — Power-ups (completed, awaiting gameplay test)
+- `Assets/Scripts/PowerUpType.cs` — enum `Nitro`, `Shield`, `SlowTrap`.
+- `Assets/Scripts/PowerUpState.cs` — per-car effect timers and `CarController.SpeedMultiplier` (nitro ×1.55 for 3 s; slow ×0.55 for 3 s; shield 6 s blocks slow traps and clears an active slow); raises `EffectApplied`.
+- `Assets/Scripts/PowerUpPickup.cs` — trigger tile with `PowerUpType`, hides its collider/visual and reappears after `respawnTime`; raises `PickedUp`.
+- `Assets/Scripts/JumpPad.cs` — trigger pad launching a car with `launchImpulse` + forward boost; raises `Launched`.
+- All 11 scripts in `Assets/Scripts/` compile cleanly with Roslyn against Unity 2022.3.62f2 assemblies (0 errors).
+
 ## Script roles (so far)
 | Script | Role |
 | --- | --- |
@@ -40,6 +47,10 @@
 | `CarProgress` | One car's checkpoint order, lap count, race time, progress score and finish events. |
 | `CarRespawn` | Fall detection and respawn at the last passed checkpoint. |
 | `RaceManager` | Race laps, live positions, timer, winner/lose state and events for the HUD. |
+| `PowerUpType` | Enum of the three collectible/hazard types. |
+| `PowerUpState` | Per-car power-up timers, speed multiplier and shield blocking. |
+| `PowerUpPickup` | Trigger-based collectible/hazard with timed respawn. |
+| `JumpPad` | Trigger-based launch pad using `CarController.ApplyJumpImpulse`. |
 
 ## Public API / events for Dev B
 - `PlayerInputReader.playerNumber` (1 or 2, serialized), `Throttle`, `Steer`.
@@ -49,6 +60,8 @@
 - `CarProgress.PlayerIndex`, `LapsCompleted`, `Finished`, `FinishPlace`, `RaceTime`, `LastRespawnPoint`, `ProgressScore`, `DistanceToNextCheckpoint`, `event Action<CarProgress> LapCompleted`, `event Action<CarProgress> RaceFinished`.
 - `CarRespawn.Respawned` (event), `startPoint`, `fallThresholdY`.
 - `RaceManager.RaceTime`, `RaceOver`, `Winner`, `TotalLaps`, `GetPosition(CarProgress)` (1 or 2), `GetDisplayLap(CarProgress)`, `event Action<CarProgress> LapCompleted`, `event Action<CarProgress> WinnerDecided`.
+- `PowerUpState.NitroTimeLeft`, `ShieldTimeLeft`, `SlowTimeLeft`, `HasShield`, `Apply(PowerUpType)`, `ClearAll()`, `event Action<PowerUpType> EffectApplied`.
+- `PowerUpPickup.Type`, `event Action<PowerUpState, PowerUpType> PickedUp`; `JumpPad.event Action<CarController> Launched`.
 
 ## How to test (current setup)
 - `SampleScene` now has a temporary two-car test setup wired via Unity MCP (save it with Ctrl+S in Unity if you want to keep it):
@@ -56,6 +69,7 @@
   - `RaceManager` with `Total Laps = 2`.
   - `StartFinish` gate (`orderIndex = 0`, trigger box at z = 2) and `Checkpoint_1` (`orderIndex = 1`, trigger box at z = 12).
 - Press Play: drive each car through `Checkpoint_1` first, then back through `StartFinish` to complete a lap; after 2 laps, controls lock and the first finisher is the winner. Drive off the ground cube to verify respawn at `Checkpoint_1` (or the start gate before any checkpoint).
+- To test power-ups: add `PowerUpState` to both cars; place trigger cubes with `PowerUpPickup` set to `Nitro`, `Shield` and `SlowTrap`, plus a pad with `JumpPad`. Drive over each: nitro raises top speed, slow lowers it, shield blocks slow traps, and the jump pad launches the car into the air.
 
 ## Known bugs
 - None in game scripts. Unity MCP WebSocket can drop while the Editor is unfocused/locked; reconnect is automatic, but avoid large embedded screenshots through MCP.
@@ -64,5 +78,5 @@
 - Finish Task 2 verification, then Task 3 (split-screen follow cameras), Task 4 (checkpoints, respawn, RaceManager), Task 5 (power-ups), Task 6 (hand-built test track and car prefabs with step-by-step Editor instructions).
 
 ## Contributions (for the 1-page PDF report)
-- Dev A: project setup, Kenney asset acquisition, Unity MCP integration, `PlayerInputReader`, `CarController`, `SplitScreenFollowCamera`, `Checkpoint`, `CarProgress`, `CarRespawn`, `RaceManager`, upcoming Dev A scripts and test track instructions.
+- Dev A: project setup, Kenney asset acquisition, Unity MCP integration, `PlayerInputReader`, `CarController`, `SplitScreenFollowCamera`, `Checkpoint`, `CarProgress`, `CarRespawn`, `RaceManager`, `PowerUpType`, `PowerUpState`, `PowerUpPickup`, `JumpPad`, upcoming test track instructions.
 - Dev B: not started yet.
