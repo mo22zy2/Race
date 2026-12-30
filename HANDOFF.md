@@ -71,11 +71,44 @@
 - Press Play: drive each car through `Checkpoint_1` first, then back through `StartFinish` to complete a lap; after 2 laps, controls lock and the first finisher is the winner. Drive off the ground cube to verify respawn at `Checkpoint_1` (or the start gate before any checkpoint).
 - To test power-ups: add `PowerUpState` to both cars; place trigger cubes with `PowerUpPickup` set to `Nitro`, `Shield` and `SlowTrap`, plus a pad with `JumpPad`. Drive over each: nitro raises top speed, slow lowers it, shield blocks slow traps, and the jump pad launches the car into the air.
 
+### Task 6 — Hand-built test track and car prefabs (Editor instructions; no generator scripts)
+All work below is done by hand in the Unity Editor using imported Kenney.nl FBX assets.
+
+**A. Car prefabs (`Assets/Prefabs/Car_P1.prefab`, `Car_P2.prefab`)**
+1. In `Assets/Models/Kenney_RacingKit/FBX format/`, select `raceCarRed.fbx`. In the Model Importer: **Convert Units** ✓, **Rig → Animation Type: None**, **Materials → Use External Materials (Legacy)**, click Apply. Repeat for `raceCarGreen.fbx`.
+2. Hierarchy → Create Empty `Car_P1` at `(0, 1, 0)`. Drag `raceCarRed` as a child. Rotate the child so the nose points along **+Z** (blue axis), and scale so the car is about **2.2 units long**, sitting just above `Car_P1`'s origin.
+3. On root `Car_P1`, add:
+   - **Rigidbody**: Mass `120`, Use Gravity ✓, Freeze Rotation X ✓ and Z ✓, Collision Detection `Continuous`.
+   - **Box Collider**: Center `(0, 0.4, 0)`, Size `(1.4, 0.9, 2.4)` (adjust to fit the mesh).
+   - `PlayerInputReader` (`Player Number = 1`), `CarController`, `CarProgress` (`Player Index = 1`), `CarRespawn` (`Start Point = Car_P1`), `PowerUpState`.
+4. Drag `Car_P1` into `Assets/Prefabs/` to create the prefab.
+5. Duplicate for `Car_P2` using `raceCarGreen.fbx`, setting `Player Number = 2` and `Player Index = 2`; save as `Assets/Prefabs/Car_P2.prefab`.
+
+**B. TestTrack scene (`Assets/Scenes/TestTrack.unity`)**
+1. File → New Scene (3D URP); save as `Assets/Scenes/TestTrack.unity`. Keep the Directional Light and Global Volume. No huge ground floor — SkyRoads-style gaps must let cars fall.
+2. On the imported road FBX files (`roadStraight.fbx`, `roadCornerLarge.fbx`, `roadRamp.fbx`, `roadStraightBridge.fbx`, `ramp.fbx`, `flagCheckers.fbx`, `flagGreen.fbx`, `barrierRed.fbx`), enable **Generate Colliders** ✓ in the Model Importer and Apply.
+3. Assemble a rectangular loop by hand from `roadStraight.fbx` and `roadCornerLarge.fbx` (use Scene view grid snapping, hold Ctrl, align tile edges visually): two long straights (~40 units) and two shorter sides (~24 units), closed with corners.
+4. On one long straight, leave a **4-unit gap** with `roadRamp.fbx` before it and a normal `roadStraight.fbx` after it; place a `JumpPad` trigger cube just before the ramp.
+5. Place `StartFinish` (Empty + Box Collider `Is Trigger` Size `(10, 3, 1)` + `Checkpoint` `Order Index = 0`, with `flagCheckers.fbx` as visual child) across the start straight.
+6. Place `Checkpoint_1` and `Checkpoint_2` on the other straights with `Order Index = 1` and `2`, trigger Box Colliders, and `flagGreen.fbx` visual children. Add an empty child `Respawn` slightly above the road centre at each and assign it to `Checkpoint.Respawn Point`.
+7. Add 3 trigger cubes with `PowerUpPickup` (`Nitro`, `Shield`, `SlowTrap`) and distinct materials from `Assets/Materials/`, plus 1 trigger cube with `JumpPad` before the gap.
+8. Place `Car_P1` at `(-1.5, 1, -2)` and `Car_P2` at `(1.5, 1, -2)` facing +Z; assign each `CarRespawn.Start Point` to itself. Create `Camera_P1` and `Camera_P2` with `SplitScreenFollowCamera` (`Player Index = 1/2`, `Target` = corresponding car); `AudioListener` only on `Camera_P1`.
+9. Create Empty `RaceManager` with `RaceManager` (`Total Laps = 2` for testing, `3` for final). Add `TestTrack.unity` to File → Build Settings → Scenes In Build.
+10. Press Play: P1 `WASD`, P2 arrows; verify nitro boost, shield blocking slow trap, jump over the gap, falling → respawn at last checkpoint, lap counting and winner screen state.
+
 ## Known bugs
 - None in game scripts. Unity MCP WebSocket can drop while the Editor is unfocused/locked; reconnect is automatic, but avoid large embedded screenshots through MCP.
 
 ## Next
 - Finish Task 2 verification, then Task 3 (split-screen follow cameras), Task 4 (checkpoints, respawn, RaceManager), Task 5 (power-ups), Task 6 (hand-built test track and car prefabs with step-by-step Editor instructions).
+
+## Oral defense notes (Dev A)
+- **No WheelCollider:** `CarController` applies `AddForce` along `transform.forward` in `FixedUpdate`, steers with `rb.MoveRotation` around Y scaled by forward speed (no turning while stationary; steering reverses when driving backwards), and cancels lateral velocity for arcade grip; Freeze Rotation X/Z stops tipping.
+- **No input clash:** `PlayerInputReader` uses explicit `KeyCode` checks instead of Unity's default Horizontal/Vertical axes, which map both WASD and arrows to the same axis.
+- **Ordered checkpoints:** `CarProgress` only accepts the next expected checkpoint index (`1..N-1`), then `0` (start/finish) to count a lap, so shortcuts and backwards driving cannot farm laps; `ProgressScore` ranks live positions, with distance to the next checkpoint as tie-breaker.
+- **Respawn:** `Checkpoint` supplies its `RespawnPoint`; `CarRespawn` waits below `fallThresholdY` then resets Rigidbody velocity/transform and snaps the corresponding player's follow camera.
+- **Split-screen:** `SplitScreenFollowCamera` sets `Camera.rect` to left/right halves by `playerIndex` and disables a second `AudioListener` to avoid Unity's "too many audio listeners" warning.
+- **Power-ups:** `PowerUpState` owns effect timers and multiplies `CarController.SpeedMultiplier`; Shield clears active SlowTrap and blocks new ones; `PowerUpPickup` toggles collider/renderer for timed respawn; `JumpPad` calls `ApplyJumpImpulse` with `VelocityChange`.
 
 ## Contributions (for the 1-page PDF report)
 - Dev A: project setup, Kenney asset acquisition, Unity MCP integration, `PlayerInputReader`, `CarController`, `SplitScreenFollowCamera`, `Checkpoint`, `CarProgress`, `CarRespawn`, `RaceManager`, `PowerUpType`, `PowerUpState`, `PowerUpPickup`, `JumpPad`, upcoming test track instructions.
