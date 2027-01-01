@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 namespace Racing
@@ -12,13 +13,24 @@ namespace Racing
         [SerializeField, Min(1)]
         private int totalLaps = 3;
 
+        [Header("Countdown at race start")]
+        [SerializeField] private bool useCountdown = true;
+        [SerializeField, Min(0)] private float countdownTime = 3f;
+
         public float RaceTime { get; private set; }
         public bool RaceOver { get; private set; }
+        public bool CountdownActive { get; private set; }
+
+        /// <summary>Seconds left in the start countdown (0 once the race starts).</summary>
+        public int CountdownRemaining { get; private set; }
         public CarProgress Winner { get; private set; }
         public int TotalLaps => totalLaps;
 
         public event Action<CarProgress> LapCompleted;
         public event Action<CarProgress> WinnerDecided;
+
+        /// <summary>Raised each countdown second (3, 2, 1) and with 0 for "GO".</summary>
+        public event Action<int> CountdownTick;
 
         private CarProgress[] cars;
         private Checkpoint[] checkpoints;
@@ -59,11 +71,40 @@ namespace Racing
                 car.LapCompleted += OnLapCompleted;
                 car.RaceFinished += OnCarFinished;
             }
+
+            if (useCountdown)
+                StartCoroutine(RunCountdown());
+        }
+
+        private IEnumerator RunCountdown()
+        {
+            CountdownActive = true;
+            foreach (CarController controller in FindObjectsOfType<CarController>())
+                controller.ControlsEnabled = false;
+
+            int seconds = Mathf.CeilToInt(countdownTime);
+            for (int remaining = seconds; remaining > 0; remaining--)
+            {
+                CountdownRemaining = remaining;
+                CountdownTick?.Invoke(remaining);
+                yield return new WaitForSeconds(1f);
+            }
+
+            CountdownRemaining = 0;
+            CountdownTick?.Invoke(0);
+
+            foreach (CarController controller in FindObjectsOfType<CarController>())
+            {
+                if (!RaceOver)
+                    controller.ControlsEnabled = true;
+            }
+
+            CountdownActive = false;
         }
 
         private void Update()
         {
-            if (RaceOver || cars == null)
+            if (RaceOver || CountdownActive || cars == null)
                 return;
 
             RaceTime += Time.deltaTime;

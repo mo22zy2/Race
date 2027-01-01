@@ -49,7 +49,7 @@ namespace Racing
 
         private void Update()
         {
-            bool shouldEmit = powerUps != null && powerUps.NitroTimeLeft > 0f;
+            bool shouldEmit = powerUps != null && powerUps.NitroActive;
             if (shouldEmit == active)
                 return;
 

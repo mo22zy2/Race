@@ -3,13 +3,17 @@ using UnityEngine;
 namespace Racing
 {
     /// <summary>
-    /// Follows one car and draws half of the screen (Player 1 = left, Player 2 = right).
+    /// Follows one car and draws half of the screen.
+    /// Horizontal split (default): Player 1 = top half, Player 2 = bottom half.
+    /// Vertical split (legacy): Player 1 = left, Player 2 = right.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class SplitScreenFollowCamera : MonoBehaviour
     {
         [SerializeField, Range(1, 2)]
         private int playerIndex = 1;
+
+        [SerializeField] private bool horizontalSplit = true;
 
         [SerializeField] private Transform target;
         [SerializeField] private Vector3 offset = new Vector3(0f, 3.8f, -7.8f);
@@ -24,9 +28,10 @@ namespace Racing
         private void Awake()
         {
             cam = GetComponent<Camera>();
-            cam.rect = playerIndex == 1
-                ? new Rect(0f, 0f, 0.5f, 1f)
-                : new Rect(0.5f, 0f, 0.5f, 1f);
+            // Camera.rect origin is the bottom-left corner, so the top half is y = 0.5.
+            cam.rect = horizontalSplit
+                ? (playerIndex == 1 ? new Rect(0f, 0.5f, 1f, 0.5f) : new Rect(0f, 0f, 1f, 0.5f))
+                : (playerIndex == 1 ? new Rect(0f, 0f, 0.5f, 1f) : new Rect(0.5f, 0f, 0.5f, 1f));
 
             // Unity allows only one active AudioListener.
             AudioListener listener = GetComponent<AudioListener>();

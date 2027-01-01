@@ -182,3 +182,17 @@ Open `Assets/Prefabs/Car_P1.prefab` in Prefab Mode (double-click it), then repea
 3. Repeat on **Track 2 (6-1)**.
 4. **File → Build Settings → Build** to a `Builds/` folder and smoke-test the `.exe`.
 5. Once tested, commit all verified changes with a clear Git message.
+
+---
+
+## Step 9 — Follow-Up Completion Pass ("do everything" on Phase 1 gaps)
+Status: **DONE** (one human two-keyboard playthrough per track still recommended)
+
+Scope taken from the Phase 1 audit: player jump + player-activated nitro input, horizontal split-screen, Speed Pad, start countdown, missing SFX (jump/nitro/countdown/victory), asset manifest, stale-build rebuild, report regeneration. Track 1 stays World 5-3 per `AGENTS.md`; legacy Input Manager kept and extended (rationale in `HANDOFF.md`).
+
+- **Scripts:** `PlayerInputReader` (+`JumpPressed`, `NitroHeld`: P1 Space/Left Shift, P2 Right Ctrl/Right Shift), `CarController` (buffered grounded jump, `Jumped` event, reduced air drive/steer), `PowerUpState` (banked nitro spent while Shift held, `NitroActive`/`NitroCharge01`/`NitroActivated`, `ApplySpeedPad()`/`SpeedPadTimeLeft`), `PowerUpType` (+`SpeedPad`), new `SpeedPad.cs`, `SplitScreenFollowCamera` (`horizontalSplit` default true, P1 top/P2 bottom), `RaceManager` (3 s countdown lock + `CountdownTick`/`CountdownRemaining`), `RaceHUD` (banked-nitro/speed-pad labels, `countdownText`), `NitroFlames` (keys off `NitroActive`), `EffectAudio` (+jump/nitro/countdown/victory clips; countdown/victory only from Player 1).
+- **Audio:** synthesized `jump.wav`, `nitro.wav`, `countdown.wav`, `victory.wav` into `Assets/Audio/`; assigned on `EffectAudio` in `Car_P1.prefab`/`Car_P2.prefab` via Editor prefab tools.
+- **Scenes (Editor-configured & saved, no YAML edits):** in `Track1_World5_3`/`Track2_World6_1`/`TestTrack` — HUD panels to `(-560, ±430)`, `Txt_Countdown` created under `RaceCanvas` and wired to P1 `RaceHUD`, `SpeedPad_StartStraight` placed 10 units ahead of the start respawn with new `Mat_SpeedPad`. `MainMenu` How-to-Play text rewritten with the new controls.
+- **Verification:** `dotnet build` 0 errors; Unity console clean; `manage_scene validate` 0 issues on Track1/Track2/MainMenu; Play-mode runtime snippet on Track1 confirmed horizontal camera rects, countdown lock/unlock with `RaceTime` advancing, nitro banking (one `Apply(Nitro)` → 3.0 s banked, charge 0.33), `ApplySpeedPad` timer, SpeedPad present; screenshots `Assets/Screenshots/verify_track1_horizontal.png` (HUD occlusion spotted) and `verify_track1_horizontal2.png` (countdown "3", corner HUDs, yellow SpeedPad on road) after fixing HUD positions.
+- **Build:** Windows standalone rebuilt — `Builds/SkyRoadsRacing.exe` SUCCEEDED (79.63 MB, 0 errors, 0 warnings); exe smoke-launched 7 s (alive/responding, then stopped; menu clicks in exe not exercised).
+- **Docs:** `Docs/ASSET_MANIFEST.md` added; report HTML updated (20 scripts incl. `SpeedPad`) and PDF regenerated at exactly 1 page; `HANDOFF.md` follow-up section + `PROGRESS.md` updated.

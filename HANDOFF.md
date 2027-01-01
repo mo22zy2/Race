@@ -139,3 +139,58 @@
 - Windows standalone build: **SUCCEEDED** (`Builds/SkyRoadsRacing.exe`, 79.58 MB, 0 errors, 0 warnings).
 - 1-page PDF report: `Docs/Project2_Report.pdf` (1 A4 page).
 - Full step-by-step audit log: `REVIEW_LOG.md`.
+
+## Follow-up completion pass (requested: "do everything" on the Phase 1 gaps)
+
+Decisions taken (override by telling the next session explicitly):
+- **Track 1 stays World 5-3** per `AGENTS.md`/course spec and the existing scenes. A new brief mentioned 5-2; if the instructor requires 5-2, that is a new hand-built scene needing reference screenshots — not done here.
+- **Legacy Input Manager kept** (`activeInputHandler: 0`), extended with explicit `KeyCode` checks. Migrating to the Input System package was rejected: it would rewire a working setup for no gameplay gain on one keyboard, and ghosting is a keyboard-hardware limit either way.
+- **Horizontal split-screen is the new default** (P1 top, P2 bottom); vertical left/right remains available via Inspector toggle.
+- **Nitro is banked**: the Nitro pickup adds 3 s to a bank (max 9 s); holding the player's Shift spends it at 1.55× (see Oral defense).
+
+### Done in this pass
+- `PlayerInputReader`: added `JumpPressed` (P1 Space / P2 Right Control) and `NitroHeld` (P1 Left Shift / P2 Right Shift).
+- `CarController`: player jump with 0.15 s input buffer when grounded; `Jumped` event (also raised by JumpPad via `ApplyJumpImpulse`); airborne throttle/steering at reduced factors (`airDriveFactor 0.25`, `airSteerFactor 0.35`) instead of no air control.
+- `PowerUpState`: banked nitro (`NitroTimeLeft` is now banked seconds, `NitroActive`, `NitroCharge01`, `NitroActivated` event), SpeedPad boost state (`SpeedPadTimeLeft`, `ApplySpeedPad()`), shield/slow unchanged. One composed `SpeedMultiplier` (nitro × speed pad × slow).
+- `PowerUpType`: appended `SpeedPad` (existing serialized values 0–2 unchanged).
+- New `SpeedPad.cs`: permanent trigger tile; crossing applies the boost, with per-pad retrigger cooldown. `Boosted` event for SFX.
+- `SplitScreenFollowCamera`: `horizontalSplit` (default true) — P1 `Rect(0, 0.5, 1, 0.5)`, P2 `Rect(0, 0, 1, 0.5)`; false restores legacy vertical halves.
+- `RaceManager`: optional start countdown (`useCountdown`, default true, 3 s) — locks both cars, raises `CountdownTick(3/2/1/0)`, exposes `CountdownActive`/`CountdownRemaining`, holds `RaceTime` at 0 until GO. `RaceHUD` shows the number via new serialized `countdownText`.
+- `EffectAudio`: new clips/fields `jumpClip`, `nitroClip`, `countdownClip`, `victoryClip`; subscribes to `Jumped`, `NitroActivated`, and (Player 1 only, to avoid doubling) `CountdownTick`/`WinnerDecided`.
+- Audio: synthesized originals `Assets/Audio/jump.wav`, `nitro.wav`, `countdown.wav`, `victory.wav`; assigned on `EffectAudio` in both `Car_P1.prefab` and `Car_P2.prefab`.
+- Scenes (Editor-configured, then saved; no YAML hand-edits, no generator scripts):
+  - `Track1_World5_3`, `Track2_World6_1`, `TestTrack`: HUD panels moved to corners for horizontal split — `HUD_P1` anchoredPosition `(-560, 430)`, `HUD_P2` `(-560, -430)`; `Txt_Countdown` (TMP, 140 pt, centered) created under `RaceCanvas` and assigned to P1 `RaceHUD.countdownText`; `SpeedPad_StartStraight` (yellow emissive `Mat_SpeedPad`, trigger cube scale `(5, 0.5, 2.5)`) placed 10 units ahead of the start respawn point on the start straight.
+  - `MainMenu`: How to Play `Instructions` text rewritten (jump/nitro keys per player, banked-nitro explanation, Speed Pad, countdown).
+- Docs: `Docs/ASSET_MANIFEST.md` added; `Docs/Project2_Report.html/.pdf` regenerated (verified exactly 1 page); `PROGRESS.md`/`REVIEW_LOG.md` updated.
+- Verification this pass: `dotnet build` 0 errors; Unity console clean (only an MCP WebSocket editor warning); `manage_scene validate` clean on Track1/Track2/MainMenu (0 issues); Play-mode runtime checks on Track1 — camera rects P1 top/P2 bottom, controls locked during countdown then enabled, `RaceTime` advancing, `Apply(Nitro)` banks 3.0 s (`NitroCharge01 0.33`), `ApplySpeedPad` sets timer, 1 `SpeedPad` present; screenshots `Assets/Screenshots/verify_track1_horizontal.png` and `verify_track1_horizontal2.png` (countdown "3" visible, HUDs clear of cars, yellow SpeedPad on road); Windows build **SUCCEEDED** (`Builds/SkyRoadsRacing.exe`, 79.63 MB, 0 errors/0 warnings — no longer stale); exe smoke-launched for 7 s (process alive/responding; menu clicks in the exe not exercised).
+
+### Public API additions/changes (for whoever continues)
+- `PlayerInputReader.JumpPressed`, `PlayerInputReader.NitroHeld`.
+- `CarController.IsAirborne`, `event Action<CarController> Jumped` (raised inside `ApplyJumpImpulse`); serialized `jumpForce/jumpBufferTime/airDriveFactor/airSteerFactor`.
+- `PowerUpState.NitroActive`, `NitroCharge01`, `SpeedPadTimeLeft`, `event Action NitroActivated`, `ApplySpeedPad()`; **behavior change:** `Apply(Nitro)` now banks charge instead of auto-boosting; `NitroFlames`/`RaceHUD` key off `NitroActive` ("Nitro ready Xs" when banked but Shift not held).
+- `PowerUpType.SpeedPad` (new enum value 3).
+- `RaceManager.CountdownActive`, `CountdownRemaining`, `event Action<int> CountdownTick`.
+- `RaceHUD.countdownText` (serialized TMP_Text; assign the `Txt_Countdown` object).
+- `EffectAudio` serialized fields: `jumpClip`, `nitroClip`, `countdownClip`, `victoryClip`.
+
+### How to test (current setup)
+1. Open `MainMenu`, Play. Start a race: cars are locked for the 3-2-1 countdown (center number + beeps), then released.
+2. P1: `W/A/S/D` drive, `Space` jump, hold `Left Shift` to spend banked nitro (flames + pitch rise). P2: arrows, `Right Ctrl` jump, `Right Shift` nitro.
+3. Drive over a Nitro pickup (HUD shows "Nitro ready"), then hold Shift ("Nitro 2.x s"). Shield still blocks Slow Trap. Yellow Speed Pad tiles on each start straight boost on crossing; Jump Pad still launches over gaps; falling respawns at last checkpoint; 3 laps → winner panel.
+4. Check Console for errors after Play.
+
+### Known bugs / limitations
+- **Keyboard ghosting:** `Space`/`Right Ctrl` + `Shift` + WASD/arrows held together can drop keys on cheap keyboards. Hardware limit — test on the keyboard you will be examined on.
+- A full manual 3-lap, two-keyboard race was **not** performed in this pass (runtime snippet checks + screenshots only). Do one human playthrough per track before submission.
+- The big red/grey slabs near the start grid in screenshots are the pre-existing start-funnel track pieces overlapping the spawn view, not particles — unchanged from Dev B's verified build.
+- Exe menu navigation was not click-tested in the standalone (Editor Play was); the exe was only smoke-launched.
+
+### Oral defense notes (follow-up additions)
+- **Jump buffering:** `PlayerInputReader.JumpPressed` is an edge; `CarController` buffers it 0.15 s and consumes it in `FixedUpdate` only when the grounded raycast hits, then applies `VelocityChange` through the same `ApplyJumpImpulse` the JumpPad uses.
+- **Air control:** airborne drive/steer reuse the ground code scaled by `airDriveFactor`/`airSteerFactor` — enough to aim landings, not enough to fly.
+- **Banked nitro:** pickup adds seconds to a bank; `PowerUpState.Update` drains the bank only while the owner's Shift is held and raises `NitroActivated` on the rising edge for SFX. `NitroFlames` watches `NitroActive`, so a stored bank shows no flames.
+- **Countdown:** `RaceManager` coroutine locks `ControlsEnabled`, ticks 3/2/1/0, and `RaceTime` does not advance while `CountdownActive`; only P1's `EffectAudio` plays beeps/victory to avoid doubled global sounds.
+- **Horizontal split:** `Camera.rect` origin is bottom-left, so P1 top = `Rect(0, 0.5, 1, 0.5)`; HUD panels were moved by hand to `(-560, ±430)` so neither covers its car.
+
+### Contributions (report attribution)
+- Follow-up pass was implemented in one “do everything” session covering Dev B–scope areas (power-ups, HUD/split-screen, SFX, countdown, build, docs). The report lists it under Developer B; **confirm/correct attribution before submission** — the session did not establish which team member was at the keyboard.

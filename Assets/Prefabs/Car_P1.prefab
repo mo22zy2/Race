@@ -5041,6 +5041,10 @@ MonoBehaviour:
   brakeForce: 55
   turnRate: 115
   lateralGrip: 8
+  jumpForce: 9
+  jumpBufferTime: 0.15
+  airDriveFactor: 0.25
+  airSteerFactor: 0.35
   groundCheckDistance: 1.1
   downForce: 18
   groundMask:
@@ -5087,10 +5091,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   nitroDuration: 3
+  maxNitroBanked: 9
+  nitroMultiplier: 1.55
   shieldDuration: 6
   slowDuration: 3
-  nitroMultiplier: 1.55
   slowMultiplier: 0.55
+  speedPadDuration: 1.25
+  speedPadMultiplier: 1.75
 --- !u!82 &4331873430333529135
 AudioSource:
   m_ObjectHideFlags: 0
@@ -15163,6 +15170,10 @@ MonoBehaviour:
   pickupClip: {fileID: 8300000, guid: 560a21b39414acf498ff73213bc74d6b, type: 3}
   collisionClip: {fileID: 8300000, guid: bf6ece3256963924aa4b8cbe6460676b, type: 3}
   respawnClip: {fileID: 8300000, guid: cd148048995b67c44b9ea81120fab03d, type: 3}
+  jumpClip: {fileID: 8300000, guid: bc03b120258cca242a234175edea4295, type: 3}
+  nitroClip: {fileID: 8300000, guid: 3864e34f21dc3cf40a204556f94e1e6b, type: 3}
+  countdownClip: {fileID: 8300000, guid: ddd7b6010e584d942902183beb3d3df1, type: 3}
+  victoryClip: {fileID: 8300000, guid: 0e090af26a77fd3478b924798bda1326, type: 3}
 --- !u!1 &7576831631135334211
 GameObject:
   m_ObjectHideFlags: 0

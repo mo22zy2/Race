@@ -2486,29 +2486,34 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Player 1: W accelerate, S brake or reverse, A and D steer.
+  m_text: 'Player 1: W accelerate, S brake or reverse, A and D steer, Space jump,
+    Left Shift nitro.
 
-    Player
-    2: Up Arrow accelerate, Down Arrow brake or reverse, Left and Right Arrows steer.
+    Player 2: Up Arrow accelerate, Down Arrow brake or reverse,
+    Left and Right Arrows steer, Right Ctrl jump, Right Shift nitro.
 
 
     POWER-UPS
 
     Nitro:
-    temporary top-speed boost.
+    pick up nitro, then hold your Shift key to boost while it lasts.
 
-    Shield: blocks slow traps and clears slowdown
-    for 6 seconds.
+    Shield:
+    blocks slow traps and clears slowdown for 6 seconds.
 
-    Slow Trap: lowers your top speed unless you have a shield.
+    Slow Trap: lowers your
+    top speed unless you have a shield.
 
-    Jump
-    Pad: launches your car over gaps.
+    Jump Pad: launches your car over gaps.
+
+    Speed
+    Pad: yellow pad on the road that boosts your car when you cross it.
 
 
-    Pass checkpoints in order, then cross
-    the finish line to complete a lap. If you fall off the road you respawn at your
-    last checkpoint. The first player to finish 3 laps wins. Press Escape to pause.'
+    Pass
+    checkpoints in order, then cross the finish line to complete a lap. If you fall
+    off the road you respawn at your last checkpoint. The first player to finish
+    3 laps wins. Wait for the 3, 2, 1 countdown, then GO. Press Escape to pause.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

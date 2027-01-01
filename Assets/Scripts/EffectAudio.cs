@@ -3,7 +3,9 @@ using UnityEngine;
 namespace Racing
 {
     /// <summary>
-    /// Plays pickup, collision and respawn SFX on one car.
+    /// Plays one-shot gameplay SFX on one car: pickup, collision, respawn,
+    /// jump, nitro activation. Countdown beeps and the victory sound are
+    /// global, so only Player 1's EffectAudio plays them (avoids doubling).
     /// Assign clips in the Inspector; missing clips are ignored safely.
     /// </summary>
     [RequireComponent(typeof(AudioSource))]
@@ -12,6 +14,10 @@ namespace Racing
         [SerializeField] private AudioClip pickupClip;
         [SerializeField] private AudioClip collisionClip;
         [SerializeField] private AudioClip respawnClip;
+        [SerializeField] private AudioClip jumpClip;
+        [SerializeField] private AudioClip nitroClip;
+        [SerializeField] private AudioClip countdownClip;
+        [SerializeField] private AudioClip victoryClip;
 
         private AudioSource source;
 
@@ -24,13 +30,29 @@ namespace Racing
         private void Start()
         {
             CarController controller = GetComponentInParent<CarController>();
-            if (controller != null) controller.CollisionOccurred += _ => Play(collisionClip);
+            if (controller != null)
+            {
+                controller.CollisionOccurred += _ => Play(collisionClip);
+                controller.Jumped += _ => Play(jumpClip);
+            }
 
             PowerUpState powerUps = GetComponentInParent<PowerUpState>();
-            if (powerUps != null) powerUps.EffectApplied += _ => Play(pickupClip);
+            if (powerUps != null)
+            {
+                powerUps.EffectApplied += _ => Play(pickupClip);
+                powerUps.NitroActivated += () => Play(nitroClip != null ? nitroClip : pickupClip);
+            }
 
             CarRespawn respawn = GetComponentInParent<CarRespawn>();
             if (respawn != null) respawn.Respawned += () => Play(respawnClip);
+
+            CarProgress progress = GetComponentInParent<CarProgress>();
+            RaceManager raceManager = FindObjectOfType<RaceManager>();
+            if (progress != null && progress.PlayerIndex == 1 && raceManager != null)
+            {
+                raceManager.CountdownTick += _ => Play(countdownClip);
+                raceManager.WinnerDecided += _ => Play(victoryClip);
+            }
         }
 
         private void Play(AudioClip clip)

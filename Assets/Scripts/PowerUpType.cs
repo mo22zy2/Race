@@ -5,6 +5,7 @@ namespace Racing
     {
         Nitro,
         Shield,
-        SlowTrap
+        SlowTrap,
+        SpeedPad
     }
 }
