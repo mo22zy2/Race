@@ -220,3 +220,21 @@ Status: **DONE**
 - **Environment:** downloaded Kenney Space Kit (CC0) `spacekit_2.0.zip` via the OpenGameArt mirror of kenney.nl, extracted the 153 FBX models + `License.txt` to `Assets/Models/Kenney_SpaceKit/`, refreshed Unity (only benign duplicate-mesh-name importer warnings). Placed 14 pieces per scene in the Editor under `Environment` roots (Track1/Track2/TestTrack): rock_largeA/B, rocks_smallA/B, rock_crystals(LargeA/B), satelliteDish_large ×2, hangar_smallA — far/below the road; initial scales read as specks in the first screenshot (`verify_track1_horizontal2-1.png`), so all were scaled up 3× (6–24) and re-shot (`verify_track1_horizontal2-2.png`): rock formations and a satellite dish now read clearly around the start straight.
 - **Docs/report:** `Docs/ASSET_MANIFEST.md` Space Kit row added; report HTML gained the Space Kit source row, corrected `CarRespawn` role, and an environment mention — first PDF regen overflowed to 2 pages, CSS was tightened (8.1 pt / 1.17 leading) and the PDF re-verified at exactly 1 page.
 - **Verification:** Track1/Track2 `manage_scene validate` clean; console only the MCP WebSocket editor warning; standalone exe rebuilt after environment placement.
+
+---
+
+## Step 12 — Checkpoint/Respawn Root-Cause Rebuild, Edge Cases, Forest Theme
+Status: **DONE** (automated logic + Play respawn tests pass; human race still recommended)
+
+User playtest report: falls reset to start; change environment from space to forest; fix logic/edge cases.
+
+- **Root causes (not guessed — reconstructed from road tile transforms + gate/respawn YAML):**
+  1. Track 1 checkpoint order scrambled along the real loop: gate `4` at `(0,32)` sits *after* the finish `(0,5)` on the same straight, so the first gate encountered is order 4 (rejected) and the ordered sequence cannot complete. Track 2 order `1,2,3,0` was already correct.
+  2. Respawn transforms held stale coordinates from an older larger layout (CP1 gate `(25,55)` → respawn `(47,110)`; CP2 `(90,20)` → `(180,44)`), 50–90 m off the actual road (road extents x≈−10..100, z≈−25..65), so respawned cars fell into the void.
+  3. Kenney road FBX pivots are offset 5 m from mesh centre (offset flips with Y rotation); initial surgery used tile-pivot coords, corrected to mesh-centre coords after a support-ray scan.
+  4. Some respawn points overlapped solid funnel/obstacle meshes; both cars shared the order-0 respawn.
+- **Scene fixes (Editor MCP only, scenes saved):** Track1 `Checkpoint_4` moved to `(0,−2)` before the finish; all gates resized to `(12,4,1)` triggers with travel-heading rotations at true road centres; all respawn points relocated to clear supported spots just after each gate (3/3 support rays, 0 blockers); per-car grid pose used before the first checkpoint.
+- **Code:** `CarRespawn` (airborne-only drop trigger, 1.5 s grace, self-start guard, own grid fallback); `Checkpoint` direction filter; `CarController.airGripFactor`; `PowerUpState.Apply` bool + `EffectBlocked`; shielded Slow Trap no longer consumed; per-car pad cooldowns (`SpeedPad`/`JumpPad`); `RaceUIController` result rows with `m:ss.t`; 2D AudioSources; new `blocked.wav`.
+- **Forest:** Kenney Nature Kit CC0 imported (329 FBX); explicit `Forest` root per scene — ground plane y−20, 85 trees/45 bushes/26 rocks via raycast placement, 10 grass islands with ~25 trees; custom Nature materials; sky/fog/light retuned; sci-fi props removed (Space Kit rocks retained).
+- **Verification:** 14/14 edit-mode `CarProgress` assertions (sequence `1,2,3,4,0` ×3, out-of-order rejection, early finish); temporary Play-mode self-test logged `raceFlow PASS winner=P1`, `respawn PASS P2 now at (2.0,0.2,2.0)`, `ALL PASS` (harness + script deleted, console 0 errors); all 3 track scenes validate clean; screenshots `verify_track1_horizontal2-3/-4.png`; build SUCCEEDED 80.23 MB 0/0; exe smoke launch responding.
+- **Tooling note:** Play-mode `execute_code` over the MCP bridge repeatedly dropped the plugin WebSocket; the successful runtime test used a temporary self-contained `_TempRaceSelfTest` component whose `Debug.Log` lines were read from `Editor.log`; the component/script were removed afterward and the scene re-saved.

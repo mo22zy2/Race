@@ -218,6 +218,46 @@ Root causes found by audit (Editor inspection + Play-mode test):
 
 Verification: Play-mode teleport test on Track 1 — P1 moved to `(0, -20, 60)` respawned to the start respawn and settled on the road at `(0.07, 0.15, 6.69)`; runtime fields read back `jumpForce=5.2`, `fallThresholdY=-12`; both track scenes re-validated clean, console empty; standalone exe rebuilt.
 
+## Checkpoint/respawn root-cause rebuild + forest theme pass
+
+User report after playtest: falls always returned to start; environment should be a **forest, not space**; fix all logic/edge cases.
+
+### Root causes found (road geometry reconstructed from tile positions)
+- Kenney road FBX pivots sit **5 units off the mesh centre** (offset flips with tile Y rotation). The original gate positions were at true road centres, but the **respawn transforms were stale coordinates from an older, larger layout** — e.g. Track 1 CP1 gate `(25,55)` vs its respawn `(47,110)` (~60 m beyond the road edge at z≈60); CP2 `(90,20)` → respawn `(180,44)`. Respawns dropped cars into the void.
+- **Track 1 checkpoint order was geometrically scrambled:** the driven loop is grid `(0,2)` → +Z start straight → top (+X, z≈55) → right (−Z, x≈90) → bottom (−X, z≈−15) → final +Z → finish (z=5). Along it the gates are encountered as old `4` (at z=32, *after* the finish), then `1,2,3`. Ordered validation therefore rejected the first gate and the sequence could not complete; the respawn anchor stayed at start. Track 2's order `1,2,3,0` was already correct.
+- Some respawn points were inside solid start-funnel/obstacle meshes; both cars also shared the single order-0 respawn transform.
+
+### Scene fixes (applied via Unity MCP Editor snippets, saved as real objects; no generator scripts)
+- Track 1: moved `Checkpoint_4` to `(0, 1.5, -2)` on the final straight **before** the finish; kept orders 0–4 contiguous. Track 2 unchanged order (0–3).
+- All gates: BoxCollider `(12,4,1)` trigger, centre zero, rotation set to travel heading (0/90/180/270), positions at true road-mesh centres (Track1: CP1 `(25,55)` yaw90, CP2 `(90,20)` yaw180, CP3 `(45,-15)` yaw270; Track2: CP1 `(25,55)`, CP2 `(70,20)`, CP3 `(50,-15)`).
+- All respawn children repositioned to clear spots just after their gate (raycast ground height + car-sized overlap + 3 support rays), e.g. T1 CP2 `(90,1.3,8)`, CP3 `(44,1.3,-15)`, CP4 `(0,1.3,-1)`; T2 CP2 `(70,1.3,29)`, CP3 `(53,1.3,-15)`, CP0 `(0,1.3,12)`.
+- `CarRespawn`: pre-first-checkpoint falls now use the car's **own captured grid pose** (separate P1/P2 starts); added `respawnGraceTime=1.5 s`; the relative-drop trigger requires `!IsGrounded`; self-`startPoint` references are ignored.
+
+### Code edge-case fixes
+- `Checkpoint`: lenient travel-direction gate (`enforceDirection`, `forwardThreshold=-0.4`) using car velocity/facing — backwards gate/finish crossings are ignored.
+- `CarController`: `airGripFactor=0.12` so lateral grip is reduced in the air (was full grip).
+- `PowerUpState.Apply` now returns bool and raises `EffectBlocked`; shielded Slow Trap is **not consumed** by `PowerUpPickup`; new `blocked.wav` wired into both prefabs' `EffectAudio`.
+- `SpeedPad`/`JumpPad`: per-car cooldown dictionaries (were one global timer).
+- `RaceUIController`: new `player1ResultText`/`player2ResultText` serialized fields wired to the existing `Txt_Player 1/2` labels; rows show `Player N  1st/2nd  m:ss.t`; added `FormatTime`.
+- Both car prefabs: all AudioSources forced `spatialBlend=0` (2D) so both players' SFX stay audible with one AudioListener.
+
+### Forest environment (replaces space theme)
+- Imported Kenney **Nature Kit** CC0 → `Assets/Models/Kenney_NatureKit/` (329 FBX + License). New `Assets/Materials/Nature/` palette (pine/oak leaf greens, bark, grass, dirt, rock, ground).
+- Each track scene (Track1, Track2, TestTrack) got an explicit `Forest` root: 220 m grass ground plane at y=−20, **85 valley trees + 45 bushes + 26 rocks** placed by raycast (track/structure hits rejected), and **10 grass-topped floating islands** (Nature `platform_grass` with MeshCollider) carrying ~25 trees/bushes. Placement is deterministic-seed and idempotent (re-running clears the old `Forest` root).
+- Removed sci-fi crystals/dishes/hangar; kept Space Kit rock meshes as distant boulders. Sky tint/ground/exposure and fog (linear 70–300, pale green) + warm sun updated in all scenes via the shared `Mat_SkyRoads_Sky`.
+
+### Verification (this pass)
+- `dotnet build` 0 errors; Unity console 0 errors after temp harness removal; `manage_scene validate` clean on Track1/Track2/TestTrack.
+- **Edit-mode logic test (14/14 PASS):** exact Track1 sequence `1,2,3,4,0` × 3 laps → `LapsCompleted=3`, `Finished=true`; out-of-order CP2/CP3 rejected; early finish ignored.
+- **Play-mode self-test (ALL PASS, harness deleted afterward):** scene sequence logged `1,2,3,4,0`, 3 laps → winner P1, `RaceOver`; P2 teleported to y=−30 respawned at its grid pose `(2.0,0.2,2.0)`.
+- Every respawn point: 3/3 downward support rays hit road and zero non-trigger blocker overlaps.
+- Forest screenshots: `Assets/Screenshots/verify_track1_horizontal2-3.png` (Track1) and `-4.png` (Track2).
+- Standalone rebuilt: `Builds/SkyRoadsRacing.exe` 80.23 MB, 0 errors/0 warnings; smoke launch alive/responding.
+
+### Still recommended
+- One human two-keyboard race per track (gate direction filter + new respawn spots feel check).
+- The start-grid area is visually cluttered by the pre-existing funnel/barrier slabs; they are solid now (colliders added earlier) but a future cleanup could move the grid back ~4 m for a cleaner launch view.
+
 ## Spec audit + environment pass (official Project 2 brief, CS General Sec 5)
 
 - Official table confirms **Track 1 = 5-3, Track 2 = 6-1** for CS (General) Sec 5 — matches the built scenes. Full requirement-by-requirement mapping (mandatory + 6-mark tasks) is in `Docs/SPEC_AUDIT.md`; every item is DONE except the still-recommended human two-keyboard playthrough. Verified again this pass: no shipped script instantiates/creates scene content (`Instantiate`/`CreatePrimitive`/`AddComponent` grep over `Assets/Scripts/` is empty — 20 small runtime scripts only).

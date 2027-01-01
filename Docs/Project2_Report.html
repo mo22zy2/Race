@@ -117,9 +117,9 @@
     <td><code>raceCarRed.fbx</code>, <code>raceCarGreen.fbx</code>, modular roads, corners, ramps, barriers, and flags.</td>
   </tr>
   <tr>
-    <td><strong>Kenney Space Kit (CC0)</strong></td>
-    <td><a href="https://kenney.nl/assets/space-kit">kenney.nl/assets/space-kit</a></td>
-    <td>Environment dressing in <code>Assets/Models/Kenney_SpaceKit/</code>: rocks, crystal formations, satellite dishes, hangar placed around both tracks.</td>
+    <td><strong>Kenney Nature Kit + Space Kit (CC0)</strong></td>
+    <td><a href="https://kenney.nl/assets/nature-kit">kenney.nl/assets/nature-kit</a> &middot; <a href="https://kenney.nl/assets/space-kit">/space-kit</a></td>
+    <td><code>Kenney_NatureKit/</code>: forest (85 trees, bushes, rocks, 10 grass islands per scene); <code>Kenney_SpaceKit/</code>: distant boulder meshes. Placed by hand in the Editor.</td>
   </tr>
   <tr>
     <td><strong>Custom SFX Audio</strong></td>
@@ -140,9 +140,9 @@
     <tr><td><code>PlayerInputReader</code></td><td>Reads P1 (WASD, Space jump, Left Shift nitro) and P2 (Arrows, Right Ctrl jump, Right Shift nitro) via <code>KeyCode</code> checks.</td></tr>
     <tr><td><code>CarController</code></td><td>Rigidbody arcade physics (drive, brake, speed-scaled steer, grip, downforce, player jump, reduced air control, reset API).</td></tr>
     <tr><td><code>SplitScreenFollowCamera</code></td><td>Assigns horizontal viewport halves (P1 top, P2 bottom; legacy vertical optional), smooth follow/snap, disables duplicate <code>AudioListener</code>.</td></tr>
-    <tr><td><code>Checkpoint</code></td><td>Trigger gate registering ordered checkpoint passage and supplying a safe respawn transform.</td></tr>
+    <tr><td><code>Checkpoint</code></td><td>Trigger gate registering ordered, forward-direction passage and supplying its safe respawn transform.</td></tr>
     <tr><td><code>CarProgress</code></td><td>Validates checkpoint order, counts laps, tracks race time, progress score, and finish events.</td></tr>
-    <tr><td><code>CarRespawn</code></td><td>Respawns the car &amp; camera at the last checkpoint on a fall (absolute, relative-drop, or long-airborne triggers).</td></tr>
+    <tr><td><code>CarRespawn</code></td><td>Fall respawn (void/drop/airborne triggers + grace) to the last checkpoint or each car's own grid pose; snaps camera.</td></tr>
     <tr><td><code>RaceManager</code></td><td>3-2-1 start countdown (controls locked, beep events), live positions, display laps, timer, finish control lock, winner events.</td></tr>
     <tr><td><code>PowerUpType</code></td><td>Enum defining <code>Nitro</code>, <code>Shield</code>, <code>SlowTrap</code>, and <code>SpeedPad</code>.</td></tr>
     <tr><td><code>PowerUpState</code></td><td>Per-car timers and one composed speed multiplier: banked nitro spent while Shift held, shield vs slow trap, speed-pad boost.</td></tr>
@@ -155,7 +155,7 @@
     <tr><td><code>MenuNavigation</code></td><td>Controls Main Menu, Track Selection, How to Play, Pause state (<code>IsPaused</code>), and scene loading.</td></tr>
     <tr><td><code>MenuButton</code></td><td>Connects UI Buttons to <code>MenuNavigation</code> actions with safe null checks.</td></tr>
     <tr><td><code>RaceHUD</code></td><td>Per-player speed (km/h), lap, position, timer, power-up label (incl. banked nitro), and center countdown number.</td></tr>
-    <tr><td><code>RaceUIController</code></td><td>Handles Escape pause toggle and displays win/lose banner when the race ends.</td></tr>
+    <tr><td><code>RaceUIController</code></td><td>Escape pause toggle; winner/loser banner and Player 1/2 result rows with place and final time.</td></tr>
     <tr><td><code>EngineAudio</code></td><td>Plays looped engine audio with pitch mapped to car speed up to 120 km/h.</td></tr>
     <tr><td><code>EffectAudio</code></td><td>Plays pickup, collision, respawn, jump, and nitro one-shots via gameplay events; Player 1 also plays countdown/victory.</td></tr>
     <tr><td><code>NitroFlames</code></td><td>Controls exhaust <code>ParticleSystem</code> emission while nitro boost is active.</td></tr>
@@ -167,7 +167,7 @@
 <ul>
   <li><strong>Scenes:</strong> <code>MainMenu</code> (Start Race, Track Selection, How to Play, Quit), <code>Track1_World5_3</code> (S-curve funnel, gaps, barriers, tunnel gauntlet), <code>Track2_World6_1</code> (twin side rails, speed field, central diamond gap), and <code>TestTrack</code> (Dev A baseline loop).</li>
   <li><strong>Gameplay &amp; UI:</strong> Horizontal 2-player split-screen, 3-2-1 countdown, ordered checkpoints &amp; automatic fall respawn, 5 interactive power-ups/pads (banked Nitro spent with Shift, Shield, Slow Trap, Jump Pad, Speed Pad), Pause menu (Escape), Winner/Loser screen with Race Again &amp; Main Menu buttons.</li>
-  <li><strong>Manual Scene Construction:</strong> All scenes and car prefabs (<code>Car_P1.prefab</code>, <code>Car_P2.prefab</code>) were assembled inside the Unity Editor using imported Kenney Racing Kit models (cars/tracks) plus Space Kit environment props (rocks, crystals, satellite dishes, hangar). Zero procedural level or scene-generator scripts were used.</li>
+  <li><strong>Manual Scene Construction:</strong> Scenes and car prefabs were assembled in the Editor from Kenney Racing Kit cars/tracks, Nature Kit forest (trees, bushes, grass islands) and Space Kit boulders. Checkpoint gates and respawn points were re-aligned to the real road centreline. Zero procedural level/scene-generator scripts are shipped.</li>
 </ul>
 
 <h2>4. Team Member Contributions</h2>

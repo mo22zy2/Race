@@ -53,8 +53,14 @@ Engine: Unity 2022.3.62f2 LTS (URP 14.0.12) · Skills: Dev A then Dev B (sequent
 - `https://kenney.nl/assets/space-kit` (via OpenGameArt mirror) → `Assets/Models/Kenney_SpaceKit/` — environment dressing (rocks, crystals, satellite dishes, hangar) placed under `Environment` roots in all track scenes. Full spec mapping: `Docs/SPEC_AUDIT.md`
 
 ## Known issues
-- Unity MCP WebSocket can drop during Play mode; it reconnects automatically. Use Editor UI / Play mode for gameplay testing.
-- Unity Play-mode MCP calls are reliable after a fresh Editor launch; `execute_code` compiles in-memory and can reset Play-mode state between calls, so runtime tests should initialize state within one call.
-- Manual keyboard driving test of `TestTrack` still recommended for final sign-off.
+- Unity MCP WebSocket can drop during Play-mode `execute_code`; runtime verification was done with a temporary self-test component + `Editor.log` (removed afterward). Use Editor UI / Play mode for manual gameplay testing.
+- Manual two-keyboard race per track still recommended for final sign-off (automated tests covered checkpoint order/laps/winner and fall respawn).
 - New jump/nitro keys (`Space`/`Right Ctrl` + `Shift`) can exceed cheap-keyboard ghosting limits when both players hold many keys — test on the exam keyboard.
-- Follow-up pass (horizontal split, jump/nitro activation, `SpeedPad`, countdown) is documented at the end of `HANDOFF.md`; attribution there should be confirmed before submission.
+- Start-grid area is visually cluttered by pre-existing funnel/barrier slabs (all now solid); optional cleanup: move grid back ~4 m.
+- Follow-up passes (horizontal split, jump/nitro, `SpeedPad`, countdown, checkpoint/respawn rebuild, forest theme) are documented in `HANDOFF.md`; attribution should be confirmed before submission.
+
+## Final pass — checkpoint/respawn + forest (DONE)
+- Fixed Track 1 checkpoint ordering (`Checkpoint_4` moved before finish), relocated all stale/off-track respawn points to supported clear spots after each gate, robust 12×4×1 gate triggers with travel direction, per-car grid respawn + grace timer.
+- Edge fixes: backwards-gate rejection, air grip, shielded-trap non-consumption + block SFX, per-car pad cooldowns, results times, 2D audio.
+- Forest theme: Kenney Nature Kit (CC0) — 85 trees + 45 bushes + 26 rocks + 10 grass islands per track scene, daytime sky/fog; Space Kit rocks retained as boulders.
+- Verified: 14/14 edit-mode logic assertions; Play self-test 3-lap winner + fall respawn PASS; scenes validate; build 80.23 MB 0 errors/0 warnings.

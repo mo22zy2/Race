@@ -18,6 +18,7 @@ namespace Racing
         [SerializeField] private AudioClip nitroClip;
         [SerializeField] private AudioClip countdownClip;
         [SerializeField] private AudioClip victoryClip;
+        [SerializeField] private AudioClip blockedClip;
 
         private AudioSource source;
 
@@ -40,6 +41,7 @@ namespace Racing
             if (powerUps != null)
             {
                 powerUps.EffectApplied += _ => Play(pickupClip);
+                powerUps.EffectBlocked += _ => Play(blockedClip != null ? blockedClip : collisionClip);
                 powerUps.NitroActivated += () => Play(nitroClip != null ? nitroClip : pickupClip);
             }
 

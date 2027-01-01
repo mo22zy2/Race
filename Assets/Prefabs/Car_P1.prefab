@@ -5045,6 +5045,7 @@ MonoBehaviour:
   jumpBufferTime: 0.15
   airDriveFactor: 0.25
   airSteerFactor: 0.35
+  airGripFactor: 0.12
   groundCheckDistance: 1.1
   downForce: 18
   groundMask:
@@ -5080,6 +5081,7 @@ MonoBehaviour:
   respawnDelay: 0.5
   fallDropBelowRespawn: 8
   maxAirborneTime: 4
+  respawnGraceTime: 1.5
 --- !u!114 &973242243612911670
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15176,6 +15178,7 @@ MonoBehaviour:
   nitroClip: {fileID: 8300000, guid: 3864e34f21dc3cf40a204556f94e1e6b, type: 3}
   countdownClip: {fileID: 8300000, guid: ddd7b6010e584d942902183beb3d3df1, type: 3}
   victoryClip: {fileID: 8300000, guid: 0e090af26a77fd3478b924798bda1326, type: 3}
+  blockedClip: {fileID: 8300000, guid: cbf193c789c01ed43b074de77bb25ece, type: 3}
 --- !u!1 &7576831631135334211
 GameObject:
   m_ObjectHideFlags: 0

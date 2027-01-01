@@ -35,7 +35,10 @@ namespace Racing
             if (state == null)
                 return;
 
-            state.Apply(powerUpType);
+            // A shielded car blocks a Slow Trap: the tile stays armed for the other player.
+            if (!state.Apply(powerUpType))
+                return;
+
             PickedUp?.Invoke(state, powerUpType);
 
             if (respawnTime > 0f)

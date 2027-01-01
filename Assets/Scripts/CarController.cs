@@ -25,6 +25,7 @@ namespace Racing
         [SerializeField] private float jumpBufferTime = 0.15f;
         [SerializeField] private float airDriveFactor = 0.25f;
         [SerializeField] private float airSteerFactor = 0.35f;
+        [SerializeField, Range(0f, 1f)] private float airGripFactor = 0.12f;
 
         [Header("Grounding")]
         [SerializeField] private float groundCheckDistance = 1.1f;
@@ -48,6 +49,9 @@ namespace Racing
 
         /// <summary>True while the car is not touching the ground.</summary>
         public bool IsAirborne => !IsGrounded;
+
+        /// <summary>Current Rigidbody velocity (for checkpoint direction checks).</summary>
+        public Vector3 Velocity => rb != null ? rb.velocity : Vector3.zero;
 
         /// <summary>Forward speed in kilometres per hour, for the HUD.</summary>
         public float SpeedKmh => Mathf.Abs(Vector3.Dot(rb.velocity, transform.forward)) * 3.6f;
@@ -111,7 +115,7 @@ namespace Racing
                 }
             }
 
-            ApplyGrip();
+            ApplyGrip(IsGrounded ? 1f : airGripFactor);
 
             if (IsGrounded)
                 rb.AddForce(-transform.up * downForce, ForceMode.Force);
@@ -155,10 +159,13 @@ namespace Racing
             rb.MoveRotation(rb.rotation * turn);
         }
 
-        private void ApplyGrip()
+        private void ApplyGrip(float strengthFactor)
         {
+            if (strengthFactor <= 0f)
+                return;
+
             Vector3 lateral = transform.right * Vector3.Dot(rb.velocity, transform.right);
-            rb.velocity -= lateral * Mathf.Clamp01(lateralGrip * Time.fixedDeltaTime);
+            rb.velocity -= lateral * Mathf.Clamp01(lateralGrip * strengthFactor * Time.fixedDeltaTime);
         }
 
         /// <summary>Used by the player's jump key and by jump pads.</summary>

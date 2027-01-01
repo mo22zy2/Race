@@ -47,6 +47,9 @@ namespace Racing
         /// <summary>Raised whenever a pickup effect is applied (pickup SFX).</summary>
         public event Action<PowerUpType> EffectApplied;
 
+        /// <summary>Raised when a negative effect is blocked by the shield (block SFX).</summary>
+        public event Action<PowerUpType> EffectBlocked;
+
         /// <summary>Raised on the frame nitro spending starts (nitro SFX/VFX edge).</summary>
         public event Action NitroActivated;
 
@@ -83,7 +86,8 @@ namespace Racing
             controller.SpeedMultiplier = multiplier;
         }
 
-        public void Apply(PowerUpType type)
+        /// <summary>Applies a carried/tile power-up. Returns false if it was blocked (shield vs slow trap).</summary>
+        public bool Apply(PowerUpType type)
         {
             switch (type)
             {
@@ -96,17 +100,21 @@ namespace Racing
                     break;
                 case PowerUpType.SlowTrap:
                     if (HasShield)
-                        return;
+                    {
+                        EffectBlocked?.Invoke(type);
+                        return false;
+                    }
                     SlowTimeLeft = slowDuration;
                     NitroTimeLeft = 0f;
                     NitroActive = false;
                     break;
                 case PowerUpType.SpeedPad:
                     ApplySpeedPad();
-                    return;
+                    return true;
             }
 
             EffectApplied?.Invoke(type);
+            return true;
         }
 
         /// <summary>Applies the SpeedPad track-tile boost to this car.</summary>

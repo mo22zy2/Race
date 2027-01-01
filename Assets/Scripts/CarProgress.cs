@@ -24,6 +24,9 @@ namespace Racing
         public bool Finished { get; private set; }
         public int FinishPlace { get; private set; }
         public Transform LastRespawnPoint { get; private set; }
+
+        /// <summary>True once any intermediate checkpoint has been accepted this race.</summary>
+        public bool HasPassedCheckpoint { get; private set; }
         public float RaceTime { get; set; }
 
         /// <summary>0 when waiting for checkpoint 1; equals lastIntermediateIndex + 1 when heading to the finish line.</summary>
@@ -63,6 +66,7 @@ namespace Racing
             LapsCompleted = 0;
             Finished = false;
             FinishPlace = 0;
+            HasPassedCheckpoint = false;
             RaceTime = 0f;
             LastRespawnPoint = checkpointTransforms != null && checkpointTransforms.Length > 0
                 ? checkpointTransforms[0]
@@ -97,6 +101,8 @@ namespace Racing
             if (index == nextExpectedIndex)
             {
                 LastRespawnPoint = respawnPoint;
+                if (index > 0)
+                    HasPassedCheckpoint = true;
                 nextExpectedIndex = index == lastIntermediateIndex ? 0 : index + 1;
             }
         }
