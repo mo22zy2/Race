@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyRoads Racing — Unity Build Guide &amp; Oral Defense Notes</title>
+<style>
+  :root { --ink:#1e293b; --muted:#475569; --line:#cbd5e1; --bg:#f8fafc; --accent:#1d4ed8; --accent2:#0f766e; --warn:#b45309; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; font-size:14.5px; line-height:1.58; color:var(--ink); background:#fff; }
+  .layout { display:grid; grid-template-columns:250px 1fr; min-height:100vh; }
+  nav { position:sticky; top:0; height:100vh; overflow:auto; background:#0f172a; color:#e2e8f0; padding:22px 16px; font-size:13px; }
+  nav h2 { font-size:13px; text-transform:uppercase; letter-spacing:1px; color:#93c5fd; margin:18px 0 8px; }
+  nav h2:first-child { margin-top:0; }
+  nav a { display:block; color:#cbd5e1; text-decoration:none; padding:5px 8px; border-radius:5px; }
+  nav a:hover { background:#1e293b; color:#fff; }
+  main { padding:30px 42px 90px; max-width:1180px; }
+  header.hero { border-bottom:3px solid #0f172a; padding-bottom:16px; margin-bottom:26px; }
+  header.hero h1 { margin:0 0 6px; font-size:28px; letter-spacing:-0.4px; }
+  header.hero p { margin:2px 0; color:var(--muted); }
+  .badges span { display:inline-block; background:#e0f2fe; color:#075985; border:1px solid #bae6fd; border-radius:999px; padding:2px 10px; font-size:12px; margin:6px 6px 0 0; }
+  h2.sec { font-size:20px; margin:38px 0 12px; padding-left:10px; border-left:5px solid var(--accent); }
+  h3 { font-size:16px; margin:22px 0 8px; color:#0f172a; }
+  h4 { font-size:14px; margin:14px 0 5px; color:#1e3a8a; }
+  p { margin:6px 0 10px; }
+  ul,ol { margin:6px 0 12px; padding-left:22px; }
+  li { margin:3px 0; }
+  code { font-family:Consolas,"Courier New",monospace; font-size:12.8px; background:#f1f5f9; color:#1d4ed8; padding:1px 4px; border-radius:3px; }
+  pre { background:#0f172a; color:#e2e8f0; padding:12px 14px; border-radius:6px; overflow:auto; font-size:12.5px; line-height:1.45; }
+  pre code { background:none; color:inherit; padding:0; }
+  table { width:100%; border-collapse:collapse; margin:10px 0 16px; font-size:13px; }
+  th,td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:#f1f5f9; }
+  .card { background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:12px 16px; margin:10px 0; }
+  .card h4 { margin-top:0; }
+  .qa { border-left:4px solid var(--accent2); background:#f0fdfa; padding:10px 14px; margin:9px 0; border-radius:0 6px 6px 0; }
+  .qa .q { font-weight:600; color:#0f766e; }
+  .qa .a { margin-top:4px; }
+  .warn { border-left:4px solid var(--warn); background:#fffbeb; padding:10px 14px; margin:10px 0; border-radius:0 6px 6px 0; }
+  .step { counter-reset:s; }
+  .step > ol { counter-reset:s; list-style:none; padding-left:0; }
+  .step > ol > li { counter-increment:s; position:relative; padding-left:34px; margin:8px 0; }
+  .step > ol > li::before { content:counter(s); position:absolute; left:0; top:1px; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center; }
+  .btn { position:fixed; right:22px; bottom:22px; background:#0f172a; color:#fff; border:none; border-radius:999px; padding:10px 16px; font-size:13px; cursor:pointer; box-shadow:0 4px 14px #0003; }
+  @media print { .layout{display:block;} nav,.btn{display:none;} main{padding:0;} h2.sec{break-after:avoid;} .card,.qa,table{break-inside:avoid;} }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <h2>Quick Jump</h2>
+  <a href="#overview">1. Project Overview</a>
+  <a href="#assets">2. Assets &amp; Licenses</a>
+  <a href="#editor">3. Unity Editor Build Steps</a>
+  <a href="#scripts">4. Script-by-Script Guide</a>
+  <a href="#flow">5. Runtime Flow</a>
+  <a href="#qa">6. TA Questions &amp; Answers</a>
+  <a href="#tests">7. Testing &amp; Verification</a>
+  <a href="#roles">8. Team Roles &amp; Defense</a>
+  <h2>Key Sections</h2>
+  <a href="#prefabs">Car Prefabs</a>
+  <a href="#tracks">Track Scenes</a>
+  <a href="#gates">Checkpoints &amp; Respawns</a>
+  <a href="#split">Split-Screen</a>
+  <a href="#forest">Forest Environment</a>
+  <a href="#physics">Car Physics</a>
+</nav>
+<main>
+
+<header class="hero">
+  <h1>SkyRoads Racing — Unity Build Guide &amp; Oral Defense Reference</h1>
+  <p>CS (General) &ndash; Section 5 &nbsp;|&nbsp; Track 1: SkyRoads World 5-3 &nbsp;|&nbsp; Track 2: SkyRoads World 6-1</p>
+  <p>Unity 2022.3.62f2 LTS &bull; URP 14.0.12 &bull; TextMeshPro 3.0.7 &bull; Local 2-player split-screen &bull; 20 custom C# scripts</p>
+  <div class="badges"><span>No World Builder scripts</span><span>Imported CC0 3D models</span><span>Rigidbody arcade physics</span><span>Verified standalone build</span></div>
+  <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+</header>
+
+<h2 class="sec" id="overview">1. Project Overview &amp; Setup</h2>
+<p>This project is a local two-player split-screen arcade racer inspired by Need for Speed (race structure), SkyRoads (modular floating roads, gaps, jump pads, speed strips), Forza (power-ups) and Crash Team Racing (simultaneous competition). Both tracks are hand-built Unity Scenes using imported Kenney 3D assets; all gameplay is driven by 20 small, single-purpose C# scripts in <code>Assets/Scripts/</code>, all in namespace <code>Racing</code>.</p>
+
+<h3>1.1 Engine &amp; packages</h3>
+<table>
+  <tr><th>Setting</th><th>Value</th><th>Why</th></tr>
+  <tr><td>Unity version</td><td><code>2022.3.62f2</code> LTS</td><td>Stable long-term support release required by the course.</td></tr>
+  <tr><td>Render pipeline</td><td>URP <code>14.0.12</code></td><td>Lightweight lit materials, particle styles, procedural skybox.</td></tr>
+  <tr><td>UI</td><td><code>com.unity.ugui 1.0.0</code> + TextMeshPro <code>3.0.7</code></td><td>Screen Space Overlay Canvas with crisp TMP text.</td></tr>
+  <tr><td>Input</td><td>Legacy Input Manager (<code>activeInputHandler: 0</code>)</td><td>See Q&amp;A #2: explicit <code>KeyCode</code> checks avoid WASD/arrow axis clashes and work identically for both players.</td></tr>
+  <tr><td>Physics</td><td>Built-in 3D Physics (Rigidbody)</td><td>Arcade driving forces + trigger volumes for gates/pads.</td></tr>
+  <tr><td>Version control</td><td>Git + Git LFS 3.7.1</td><td><code>.gitattributes</code> sends <code>*.fbx</code>, <code>*.wav</code>, <code>*.png</code>, <code>*.pdf</code> to LFS; <code>.gitignore</code> excludes Library/Temp/Obj/Builds; <code>.meta</code> files are committed.</td></tr>
+</table>
+
+<h3>1.2 Folder structure</h3>
+<pre><code>Assets/
+  Scenes/    MainMenu, Track1_World5_3, Track2_World6_1, TestTrack, SampleScene
+  Prefabs/   Car_P1.prefab, Car_P2.prefab
+  Models/    Kenney_CarKit/, Kenney_RacingKit/, Kenney_SpaceKit/, Kenney_NatureKit/
+  Materials/ Mat_Nitro, Mat_Shield, Mat_SlowTrap, Mat_JumpPad, Mat_SpeedPad,
+             Mat_Flame, Mat_Smoke, Mat_SkyRoads_Sky, Nature/
+  Audio/     engine_loop.wav, pickup.wav, collision.wav, respawn.wav,
+             jump.wav, nitro.wav, countdown.wav, victory.wav, blocked.wav
+  Scripts/   20 small runtime scripts (namespace Racing)
+  Screenshots/ verification captures</code></pre>
+
+<h3>1.3 Build Settings</h3>
+<p><code>File &rarr; Build Settings &rarr; Scenes In Build</code> (exact order):</p>
+<ol>
+  <li><code>Assets/Scenes/MainMenu.unity</code> (index 0 — startup)</li>
+  <li><code>Assets/Scenes/Track1_World5_3.unity</code> (index 1)</li>
+  <li><code>Assets/Scenes/Track2_World6_1.unity</code> (index 2)</li>
+  <li><code>Assets/Scenes/TestTrack.unity</code> (index 3 — Dev A baseline loop)</li>
+</ol>
+<p>Standalone target: <strong>Windows 64-bit</strong>, output <code>Builds/SkyRoadsRacing.exe</code> (80.23 MB, 0 errors / 0 warnings on the last build).</p>
+
+<h2 class="sec" id="assets">2. Asset Sources &amp; Licenses</h2>
+<p>Every external asset is a legitimate CC0 download; exact links and license text are recorded in <code>Docs/ASSET_MANIFEST.md</code>.</p>
+<table>
+  <tr><th>Asset</th><th>Exact source</th><th>License</th><th>Usage</th></tr>
+  <tr><td>Kenney Car Kit</td><td><a href="https://kenney.nl/assets/car-kit">kenney.nl/assets/car-kit</a></td><td>CC0 1.0</td><td><code>Assets/Models/Kenney_CarKit/</code> supplementary vehicle/prop models</td></tr>
+  <tr><td>Kenney Racing Kit</td><td><a href="https://kenney.nl/assets/racing-kit">kenney.nl/assets/racing-kit</a></td><td>CC0 1.0</td><td><code>raceCarRed.fbx</code>, <code>raceCarGreen.fbx</code> player cars; modular road straights, large corners, ramps, barriers, flags</td></tr>
+  <tr><td>Kenney Nature Kit (2.1)</td><td><a href="https://kenney.nl/assets/nature-kit">kenney.nl/assets/nature-kit</a> (mirror: <a href="https://opengameart.org/content/nature-kit">opengameart.org/content/nature-kit</a>, <code>Nature Kit (2.1).zip</code>)</td><td>CC0 1.0</td><td><code>Assets/Models/Kenney_NatureKit/</code> 329 FBX — pines, oaks, bushes, rocks, grass islands for the forest environment</td></tr>
+  <tr><td>Kenney Space Kit</td><td><a href="https://kenney.nl/assets/space-kit">kenney.nl/assets/space-kit</a></td><td>CC0 1.0</td><td><code>Assets/Models/Kenney_SpaceKit/</code> — large/small rock meshes kept as distant boulders/mesas</td></tr>
+  <tr><td>SkyRoads reference</td><td><a href="https://www.skyroads.org/">skyroads.org</a>; layout data reference <a href="https://github.com/ammaarreshi/SkyRoads-Codex">SkyRoads-Codex</a></td><td>Reference only — no original art shipped</td><td>Track 1 = road 14 (5-3), Track 2 = road 15 (6-1), adapted into closed loops</td></tr>
+  <tr><td>SFX</td><td>Synthesized in-project (Python <code>wave</code>/<code>math</code>)</td><td>Original work, royalty-free</td><td>9 WAV clips in <code>Assets/Audio/</code>, assigned in Inspector on both car prefabs</td></tr>
+</table>
+
+<h2 class="sec" id="editor">3. How Everything Was Built in the Unity Editor</h2>
+<div class="warn"><strong>Hard rule observed:</strong> zero runtime or Editor scripts generate levels, roads, vehicles or scenes. All GameObjects in the scenes are real, inspectable objects assembled and saved in the Unity Editor. No <code>.unity</code> or <code>.prefab</code> files were hand-edited as YAML; component settings were changed through the Editor / Unity MCP tooling.</div>
+
+<h3 id="prefabs">3.1 Car prefabs (<code>Assets/Prefabs/Car_P1.prefab</code>, <code>Car_P2.prefab</code>)</h3>
+<div class="step"><ol>
+  <li>Import <code>raceCarRed.fbx</code> / <code>raceCarGreen.fbx</code> from Kenney Racing Kit (Convert Units ON, Animation Type None, Use External Materials Legacy).</li>
+  <li>Create Empty <code>Car_P1</code> at origin; drag the imported car in as a child with <code>localPosition (0,0,0)</code>, <code>localRotation (0,180,0)</code> so the nose points along <strong>+Z</strong>, and <code>localScale (0.18,0.18,0.18)</code> (~2.4 units long). The child mesh is visible and selectable in the Prefab hierarchy — no primitive stand-ins.</li>
+  <li>On the root: <strong>Rigidbody</strong> Mass 120, Use Gravity ON, Freeze Rotation X and Z (constraints 80), Collision Detection Continuous; <strong>Box Collider</strong> Center <code>(0,0.4,0)</code>, Size <code>(1.4,0.9,2.4)</code>.</li>
+  <li>Attach <code>PlayerInputReader</code> (Player Number 1 / 2), <code>CarController</code>, <code>CarProgress</code> (Player Index 1 / 2), <code>CarRespawn</code> (<code>startPoint</code> = own root), <code>PowerUpState</code>, <code>EngineAudio</code>, <code>NitroFlames</code>, <code>TireSmoke</code>.</li>
+  <li>Add root <code>AudioSource</code> for <code>engine_loop.wav</code> (Loop ON, Play On Awake OFF, spatialBlend 0); child <code>Effects_Audio</code> with <code>AudioSource</code> + <code>EffectAudio</code> (all 9 one-shot clips, spatialBlend 0).</li>
+  <li>Add child <code>Flame_Left</code>, <code>Flame_Right</code> <code>ParticleSystem</code>s and child <code>Smoke_Left</code>, <code>Smoke_Right</code> <code>ParticleSystem</code>s; <code>NitroFlames</code> and <code>TireSmoke</code> auto-discover them by name in <code>Awake()</code> and configure emission/colour/lifetime in code.</li>
+  <li>Duplicate for P2 using the green car, set Player Number/Index to 2, save both prefabs.</li>
+</ol></div>
+
+<h3 id="tracks">3.2 Track scenes (hand-assembled modular loops)</h3>
+<p>Each track is a closed rectangular loop built from Kenney <code>roadStraight</code>, <code>roadCornerLarge</code>, <code>roadRamp</code>, barrier and flag pieces placed individually in the Scene view with grid snapping. <strong>Generate Colliders</strong> is enabled in the FBX importers for road and obstacle models so every road tile has a MeshCollider. Gaps are made by omitting a tile between a ramp and a landing tile; previously missing colliders on start funnels, bottom gates, rails/fences and tunnel arches were added individually so cars can no longer pass through solid-looking blockers.</p>
+<div class="warn"><strong>Important Editor geometry fact (a common TA trap):</strong> the Kenney road FBX mesh is offset roughly <strong>5 units from the GameObject pivot</strong>, and that offset rotates with the tile's Y rotation (start tiles <code>ry=0</code> have their road centre at <code>pivot.x + 5</code>; <code>ry=180</code> tiles at <code>pivot.x − 5</code>; <code>ry=90</code> at <code>pivot.z − 5</code>; <code>ry=270</code> at <code>pivot.z + 5</code>). All checkpoint gates and respawn points were aligned to the <em>mesh centre</em>, verified with downward support rays and <code>Physics.OverlapBox</code>.</div>
+<p>Reconstructed driving loop (both tracks share this shape; Track 1's right straight is at <code>x≈90</code>, Track 2's at <code>x≈70</code>):</p>
+<pre><code>Start grid (0,2) --+Z--> Start straight -- Corner1 --> Top straight (+X, z≈55)
+   --> Corner2 --> Right straight (-Z) --> Corner3 --> Bottom straight (-X, z≈-15)
+   --> Corner4 --> Final straight (+Z) --> Finish line (0,5) --> back to grid</code></pre>
+<p>Interactive tiles per track: <strong>PowerUpPickup</strong> trigger cubes with <code>Mat_Nitro</code>, <code>Mat_Shield</code>, <code>Mat_SlowTrap</code> (respawn after 8 s), <strong>JumpPad</strong> near the gap (<code>Mat_JumpPad</code>), <strong>SpeedPad</strong> on the start straight (<code>Mat_SpeedPad</code>, yellow emissive). Each is a hand-placed trigger volume with a visible material — no purely decorative tiles.</p>
+
+<h3 id="gates">3.3 Checkpoints, lap order &amp; respawn placement</h3>
+<p>A checkpoint gate is an Empty GameObject with a <strong>BoxCollider (Is Trigger)</strong> + <code>Checkpoint</code> component + a child <code>Respawn</code> transform. Every gate uses trigger size <code>(12, 4, 1)</code> (12 units wide across the road, 1 unit thin along travel), centre zero, and its <strong>Y rotation equals the driving direction</strong> so <code>transform.forward</code> points forward. <code>RaceManager</code> discovers all <code>Checkpoint</code> components at Start, validates that indices <code>0..N-1</code> are unique and contiguous, and passes the ordered respawn array to each car's <code>CarProgress.Initialize</code>.</p>
+<table>
+  <tr><th>Scene</th><th>Order</th><th>Gate position / yaw</th><th>Respawn position / yaw</th></tr>
+  <tr><td>Track 1 (5-3)</td><td>0 Start/Finish</td><td><code>(0, 1.5, 5)</code> / 0&deg;</td><td><code>(0, 1.3, 12)</code> / 0&deg;</td></tr>
+  <tr><td>Track 1</td><td>1</td><td><code>(25, 1.5, 55)</code> / 90&deg;</td><td><code>(22, 1.3, 55)</code> / 90&deg;</td></tr>
+  <tr><td>Track 1</td><td>2</td><td><code>(90, 1.5, 20)</code> / 180&deg;</td><td><code>(90, 1.3, 8)</code> / 180&deg;</td></tr>
+  <tr><td>Track 1</td><td>3</td><td><code>(45, 1.5, -15)</code> / 270&deg;</td><td><code>(44, 1.3, -15)</code> / 270&deg;</td></tr>
+  <tr><td>Track 1</td><td>4</td><td><code>(0, 1.5, -2)</code> / 0&deg;</td><td><code>(0, 1.3, -1)</code> / 0&deg;</td></tr>
+  <tr><td>Track 2 (6-1)</td><td>0 Start/Finish</td><td><code>(0, 1.5, 5)</code> / 0&deg;</td><td><code>(0, 1.3, 12)</code> / 0&deg;</td></tr>
+  <tr><td>Track 2</td><td>1</td><td><code>(25, 1.5, 55)</code> / 90&deg;</td><td><code>(24, 1.3, 55)</code> / 90&deg;</td></tr>
+  <tr><td>Track 2</td><td>2</td><td><code>(70, 1.5, 20)</code> / 180&deg;</td><td><code>(70, 1.3, 29)</code> / 180&deg;</td></tr>
+  <tr><td>Track 2</td><td>3</td><td><code>(50, 1.5, -15)</code> / 270&deg;</td><td><code>(53, 1.3, -15)</code> / 270&deg;</td></tr>
+</table>
+<p>Every respawn point was verified with <strong>3 downward support rays</strong> (centre ±0.9 m) hitting road and <strong>zero non-trigger obstacle overlaps</strong> in a car-sized box. <code>RaceManager.Total Laps = 3</code>; <code>Countdown Time = 3 s</code>.</p>
+
+<h3 id="split">3.4 Split-screen cameras &amp; HUD</h3>
+<p>Two <code>Camera</code> GameObjects (<code>Camera_P1</code>, <code>Camera_P2</code>) each have <code>SplitScreenFollowCamera</code> with <code>target</code> assigned to the corresponding car. Only <code>Camera_P1</code> keeps an active <code>AudioListener</code>; the script disables P2's to prevent Unity's "too many audio listeners" error.</p>
+<pre><code>// Camera.rect origin is bottom-left, so TOP half is y = 0.5
+P1 (top)    = Rect(0, 0.5, 1, 0.5)
+P2 (bottom) = Rect(0, 0.0, 1, 0.5)</code></pre>
+<p><code>RaceCanvas</code> (Screen Space Overlay, CanvasScaler Scale With Screen Size, reference <strong>1920 × 1080</strong>) holds two HUD panels positioned at anchored positions <code>(-560, 430)</code> for P1 and <code>(-560, -430)</code> for P2 so neither covers its car. Each has <code>RaceHUD</code> wired to speed, lap, position, timer and power-up texts; <code>Txt_Countdown</code> (140 pt, centred) is wired to P1's <code>RaceHUD.countdownText</code>. <code>Panel_Winner</code> holds <code>winnerTitle</code> and the <code>Txt_Player 1/2</code> rows filled by <code>RaceUIController</code>.</p>
+
+<h3>3.5 Menus, audio &amp; VFX</h3>
+<ul>
+  <li><code>MainMenu.unity</code> contains panels for Main Menu, Track Selection (Track 1 — World 5-3; Track 2 — World 6-1), How to Play (both players' keys, all five power-ups, checkpoints/respawn, countdown, pause), and Pause. <code>MenuButton</code> on each button calls <code>MenuNavigation</code> actions; an <code>EventSystem</code> + <code>StandaloneInputModule</code> exists in every scene.</li>
+  <li><code>EngineAudio</code> plays <code>engine_loop.wav</code> with pitch 0.65→2.0 and volume 0.16→0.32 mapped to 0–120 km/h. <code>EffectAudio</code> subscribes to gameplay events and plays one shots: pickup, collision, respawn, jump, nitro, blocked; only Player 1's instance plays global countdown and victory sounds so they are not doubled.</li>
+  <li>Particle Systems: <code>Flame_Left/Right</code> driven by <code>NitroFlames</code> (emits only while <code>PowerUpState.NitroActive</code>), <code>Smoke_Left/Right</code> driven by <code>TireSmoke</code> (emits while grounded, speed ≥ 12 km/h and steering or braking). Materials <code>Mat_Flame</code> / <code>Mat_Smoke</code> use <code>Universal Render Pipeline/Particles/Unlit</code>.</li>
+</ul>
+
+<h3 id="forest">3.6 Forest environment</h3>
+<p>The space theme was replaced with a forest. In each track scene an explicit <code>Forest</code> root contains:</p>
+<ul>
+  <li><code>Forest_Ground</code> — 220 m grass plane at <code>y = -20</code> with <code>Mat_ForestGround</code> (below respawn thresholds, so cars never land on it).</li>
+  <li><strong>85 valley trees</strong> (Kenney pines and oaks, scale 3.6–7.2), <strong>45 bushes</strong>, <strong>26 rocks</strong> — each placed by raycast to the valley floor with track/structure hits rejected and minimum spacing enforced.</li>
+  <li><strong>10 grass-topped floating islands</strong> (<code>platform_grass</code> at scale 16–22 with a MeshCollider) carrying ~25 trees and bushes; placed ≥15 m away from the road so falling cars cannot exploit them.</li>
+  <li>Custom forest palette in <code>Assets/Materials/Nature/</code> (leaf greens, bark, grass, dirt, rock, ground), applied by material category after import because the raw FBX materials imported with incorrect colours.</li>
+  <li>Daytime sky (<code>Mat_SkyRoads_Sky</code> procedural sky tint/ground/exposure updated), linear fog (70–300 m, pale green), warmer directional sun (intensity 1.3). Earlier sci-fi crystals/dishes/hangar were deleted; Space Kit rock meshes remain as distant boulders.</li>
+</ul>
+
+<h2 class="sec" id="scripts">4. Script-by-Script Explanation (20 scripts)</h2>
+<p>Each script is small and single-purpose. All use serialized Inspector references, property encapsulation, and C# events rather than hard-coded cross-script dependencies.</p>
+
+<h3 id="physics">4.1 Vehicle &amp; Input</h3>
+<div class="card"><h4><code>PlayerInputReader.cs</code></h4>
+<p><strong>Role:</strong> Reads one player's keyboard into <code>Throttle</code>, <code>Steer</code>, <code>JumpPressed</code> (edge) and <code>NitroHeld</code> in <code>Update()</code>. P1 = W/A/S/D + Space + Left Shift; P2 = Arrows + Right Control + Right Shift. Uses explicit <code>Input.GetKey/GetKeyDown(KeyCode)</code> checks so both players' keys never share a Unity input axis. <strong>Defense note:</strong> keyboard ghosting (dropped keys when holding many at once) is a hardware limit of cheap keyboards, not a code bug; N-key-rollover keyboards avoid it.</p></div>
+<div class="card"><h4><code>CarController.cs</code> — Rigidbody arcade physics</h4>
+<p><strong>Role:</strong> All vehicle movement. Fields: <code>maxSpeed=26 m/s</code> (~94 km/h), <code>reverseMaxSpeed=9</code>, <code>acceleration=38</code>, <code>brakeForce=55</code>, <code>turnRate=115</code>, <code>lateralGrip=8</code>, <code>downForce=18</code>, <code>jumpForce=5.2</code> (~1.4 m apex), <code>jumpBufferTime=0.15</code>, <code>airDriveFactor=0.25</code>, <code>airSteerFactor=0.35</code>, <code>airGripFactor=0.12</code>, <code>groundCheckDistance=1.1</code>.</p>
+<p><strong>How it works:</strong> <code>CheckGrounded()</code> casts a ray from <code>position + up*0.25</code> downward, ignoring triggers and the car's own Rigidbody. Grounded: <code>ApplyDrive(1)</code> adds <code>transform.forward * acceleration</code> until <code>maxSpeed * SpeedMultiplier</code>; braking/reverse handled separately; <code>ApplySteering(1)</code> turns via <code>rb.MoveRotation</code> scaled by <code>Clamp01(|forwardSpeed|/6)</code> so the car cannot spin in place and steering reverses in reverse; <code>ApplyGrip(1)</code> cancels lateral velocity for arcade grip; downforce keeps the car planted. Airborne: drive/steer still work at reduced factors and grip drops to <code>airGripFactor</code> so jumps remain steerable. <code>ApplyJumpImpulse(Vector3)</code> uses <code>ForceMode.VelocityChange</code> and raises <code>Jumped</code>; <code>ResetToTransform</code> / <code>ResetToPose</code> clear velocity for respawns. <code>CollisionOccurred</code> fires on meaningful impacts (relative velocity ≥ 2.5, 0.25 s cooldown).</p></div>
+
+<h3>4.2 Race progression &amp; cameras</h3>
+<div class="card"><h4><code>Checkpoint.cs</code></h4>
+<p><strong>Role:</strong> Trigger gate. On <code>OnTriggerEnter</code>, finds <code>CarProgress</code> in the collider's parent, optionally rejects backwards crossings by comparing horizontal velocity (or facing) with <code>transform.forward</code> using <code>forwardThreshold = -0.4</code>, then calls <code>progress.PassCheckpoint(orderIndex, RespawnPoint)</code>. <code>RespawnPoint</code> falls back to the gate transform if unassigned.</p></div>
+<div class="card"><h4><code>CarProgress.cs</code></h4>
+<p><strong>Role:</strong> One car's authoritative progress. <code>Initialize(Transform[] checkpointsByOrder, int laps)</code> builds the ordered array; <code>ResetForRace()</code> sets <code>nextExpectedIndex = 1</code>, <code>HasPassedCheckpoint = false</code>, <code>LastRespawnPoint = checkpoints[0]</code>. <code>PassCheckpoint(index, respawnPoint)</code> accepts <em>only</em> <code>index == nextExpectedIndex</code>; crossing <code>0</code> (finish) completes a lap only when <code>nextExpectedIndex == 0</code> (all intermediates passed), then raises <code>LapCompleted</code> or <code>RaceFinished</code>. <code>ProgressScore</code> (laps × checkpoint count + current step) and <code>DistanceToNextCheckpoint</code> drive live positions. <strong>This is why checkpoints cannot be skipped or farmed.</strong></p></div>
+<div class="card"><h4><code>CarRespawn.cs</code></h4>
+<p><strong>Role:</strong> Fall detection. Triggers: absolute <code>y &lt; fallThresholdY (-12)</code>, <code>!IsGrounded &amp;&amp; y &lt; respawnPoint.y − fallDropBelowRespawn (8)</code>, or airborne ≥ <code>maxAirborneTime (4 s)</code> while 2 m below respawn height. After <code>respawnDelay (0.4 s)</code>, resets the car to <code>LastRespawnPoint</code> (or to its own captured grid pose when <code>!HasPassedCheckpoint</code>), snaps the matching <code>SplitScreenFollowCamera</code>, starts a <code>respawnGraceTime (1.5 s)</code> suppression window, and raises <code>Respawned</code> for SFX.</p></div>
+<div class="card"><h4><code>RaceManager.cs</code></h4>
+<p><strong>Role:</strong> Shared race state. At <code>Start()</code> validates checkpoint order indices (unique, contiguous, &lt; count), initializes all <code>CarProgress</code> components and subscribes to their events. <code>RunCountdown()</code> (3 s, optional) locks all <code>CarController.ControlsEnabled</code>, raises <code>CountdownTick(3/2/1/0)</code>, exposes <code>CountdownActive</code>/<code>CountdownRemaining</code> and holds <code>RaceTime</code> at 0 until GO. During the race it updates <code>RaceTime</code>, computes <code>GetPosition(CarProgress)</code> (1 or 2) and <code>GetDisplayLap</code>. <code>OnCarFinished</code> freezes controls, assigns finish places, and raises <code>WinnerDecided</code>.</p></div>
+<div class="card"><h4><code>SplitScreenFollowCamera.cs</code></h4>
+<p><strong>Role:</strong> Assigns <code>Camera.rect</code> by <code>playerIndex</code> (horizontal split by default; <code>horizontalSplit = false</code> restores vertical halves), disables a second <code>AudioListener</code>, auto-finds its car's <code>CarProgress</code> if <code>target</code> is unset, and smoothly follows with <code>offset (0,3.8,-7.8)</code>, <code>lookAhead 6</code> using exponential smoothing (<code>1 - Exp(-k*dt)</code>, frame-rate independent). <code>SnapToTarget()</code> is called on respawn so the camera jumps with the car.</p></div>
+
+<h3>4.3 Power-ups &amp; interactive tiles</h3>
+<div class="card"><h4><code>PowerUpType.cs</code> / <code>PowerUpState.cs</code></h4>
+<p><strong>Role:</strong> Enum <code>{ Nitro, Shield, SlowTrap, SpeedPad }</code> and per-car effect state. Nitro is <strong>banked</strong>: each Nitro pickup adds 3 s up to a 9 s cap; holding the player's Shift spends the bank at <code>1.55×</code> top speed and raises <code>NitroActivated</code> on the rising edge. Shield lasts 6 s, clears active slow and blocks new SlowTraps (raising <code>EffectBlocked</code> and returning <code>false</code> from <code>Apply</code>). SlowTrap = <code>0.55×</code> for 3 s and cancels the nitro bank. SpeedPad = <code>1.75×</code> for 1.25 s. All compose into a single <code>CarController.SpeedMultiplier</code> each <code>Update()</code>.</p></div>
+<div class="card"><h4><code>PowerUpPickup.cs</code></h4>
+<p><strong>Role:</strong> Hand-placed collectible/hazard trigger with <code>PowerUpType</code> and <code>respawnTime = 8 s</code>. Calls <code>state.Apply(type)</code>; if blocked by shield it returns <em>without</em> hiding the tile so the other player can still use it; otherwise it hides collider + visual, raises <code>PickedUp</code> and reappears after the delay.</p></div>
+<div class="card"><h4><code>SpeedPad.cs</code> / <code>JumpPad.cs</code></h4>
+<p><strong>Role:</strong> Permanent track tiles (they never disappear). <code>SpeedPad</code> calls <code>PowerUpState.ApplySpeedPad()</code>; <code>JumpPad</code> calls <code>CarController.ApplyJumpImpulse(launchImpulse + car.forward * forwardBoost)</code> (default <code>(0,13,0) + 5</code> forward). Both keep a <code>Dictionary&lt;int,float&gt;</code> retrigger cooldown keyed by car instance ID, so one player's use never blocks the other's.</p></div>
+
+<h3>4.4 UI, Audio &amp; VFX</h3>
+<div class="card"><h4><code>MenuNavigation.cs</code> / <code>MenuButton.cs</code></h4>
+<p><strong>Role:</strong> Panel switching (Main Menu, Track Selection, How to Play, Pause), <code>IsPaused</code> state synced with <code>Time.timeScale</code>, scene loading (resets <code>IsPaused</code> and <code>timeScale</code>), and Quit. <code>MenuButton</code> attaches a listener to its <code>Button.onClick</code> with actions <code>ShowMainMenu</code>, <code>ShowTrackSelection</code>, <code>ShowHowToPlay</code>, <code>LoadScene</code>, <code>Quit</code>, <code>OpenPause</code>, <code>Resume</code>, <code>RestartScene</code>, with null checks.</p></div>
+<div class="card"><h4><code>RaceHUD.cs</code></h4>
+<p><strong>Role:</strong> Updates per-player <code>speedText</code> (rounded <code>CarController.SpeedKmh</code>), <code>lapText</code> (<code>GetDisplayLap / TotalLaps</code>), <code>positionText</code> (1st/2nd), <code>timeText</code> (<code>mm:ss</code>), <code>powerUpText</code> (active effect with countdown, or "Nitro ready Xs" when banked but Shift not held), and <code>countdownText</code> (3/2/1).</p></div>
+<div class="card"><h4><code>RaceUIController.cs</code></h4>
+<p><strong>Role:</strong> Escape toggles <code>MenuNavigation.SetPaused</code>; when <code>RaceManager.WinnerDecided</code> fires it shows <code>winnerPanel</code>, sets "Player X Wins! / Player Y Loses" and fills the two result rows with place and <code>FormatTime</code> (<code>m:ss.t</code>). Unsubscribes in <code>OnDestroy</code>.</p></div>
+<div class="card"><h4><code>EngineAudio.cs</code> / <code>EffectAudio.cs</code></h4>
+<p><strong>Role:</strong> <code>EngineAudio</code> maps <code>SpeedKmh / maxSpeedKmh (120)</code> to pitch and volume of a looping clip. <code>EffectAudio</code> subscribes to <code>CollisionOccurred</code>, <code>Jumped</code>, <code>EffectApplied</code>, <code>EffectBlocked</code>, <code>NitroActivated</code>, <code>Respawned</code> and (only for Player 1) <code>CountdownTick</code>/<code>WinnerDecided</code> to play one-shot clips safely.</p></div>
+<div class="card"><h4><code>NitroFlames.cs</code> / <code>TireSmoke.cs</code></h4>
+<p><strong>Role:</strong> Gameplay-driven Particle Systems. <code>NitroFlames</code> sets <code>emission.rateOverTime</code> on its <code>Flame_*</code> systems only while <code>PowerUpState.NitroActive</code> (orange, local space, lifetime 0.25 s). <code>TireSmoke</code> emits on <code>Smoke_*</code> systems while grounded, ≥12 km/h and steering ≥0.5 or braking (grey translucent, world space, lifetime 0.5 s). Both configure their systems in <code>Awake()</code> so Inspector setup cannot leave pink default particles.</p></div>
+
+<h2 class="sec" id="flow">5. End-to-End Runtime Flow</h2>
+<ol>
+  <li><strong>Boot:</strong> <code>MainMenu</code> loads; buttons use <code>MenuNavigation.LoadScene("Track1_World5_3")</code> or <code>"Track2_World6_1"</code>.</li>
+  <li><strong>Start:</strong> <code>RaceManager.Start</code> validates gates, initializes <code>CarProgress</code>, runs 3 s countdown (controls locked, beeps, center number). At 0, controls unlock and <code>RaceTime</code> starts.</li>
+  <li><strong>Driving:</strong> <code>PlayerInputReader.Update</code> &rarr; <code>CarController.Update/FixedUpdate</code> applies Rigidbody forces and steering; <code>EngineAudio</code>/<code>TireSmoke</code> follow speed and steering.</li>
+  <li><strong>Checkpoints:</strong> passing a gate trigger &rarr; direction check &rarr; <code>CarProgress.PassCheckpoint</code>; only the exact next index advances <code>LastRespawnPoint</code>. Completing all intermediates and crossing gate 0 increments <code>LapsCompleted</code>.</li>
+  <li><strong>Falling:</strong> <code>CarRespawn</code> detects void/drop/airborne, waits 0.4 s, resets to last checkpoint (or own grid pose before the first checkpoint), snaps camera, plays respawn SFX, suppresses further checks for 1.5 s.</li>
+  <li><strong>Power-ups:</strong> pickup / pad trigger &rarr; <code>PowerUpState</code> timer/bank &rarr; <code>CarController.SpeedMultiplier</code> &rarr; HUD label, flames, SFX.</li>
+  <li><strong>Finish:</strong> first to complete 3 laps triggers <code>RaceFinished</code> &rarr; <code>RaceManager.OnCarFinished</code> disables controls and raises <code>WinnerDecided</code> &rarr; <code>RaceUIController</code> shows winner/loser and both result times; Race Again / Main Menu buttons reload or return.</li>
+</ol>
+
+<h2 class="sec" id="qa">6. Likely TA Questions &amp; Model Answers</h2>
+
+<h3>Architecture &amp; Design</h3>
+<div class="qa"><div class="q">Q1. How is the project structured and why?</div><div class="a">Flat <code>Assets/Scripts/</code> with 20 small single-purpose scripts in <code>Racing</code> namespace, separated by system (vehicle, race progression, power-ups, camera, UI, audio/VFX). They communicate through serialized Inspector references and C# events (<code>CollisionOccurred</code>, <code>Jumped</code>, <code>LapCompleted</code>, <code>WinnerDecided</code>, <code>NitroActivated</code>, <code>Respawned</code>), so scripts are decoupled, testable and easy to explain individually. No ScriptableObjects were added because two players and five effect timers did not justify extra asset indirection.</div></div>
+<div class="qa"><div class="q">Q2. Why use the old Input Manager instead of the new Input System?</div><div class="a">The project's <code>activeInputHandler</code> is 0 (Input Manager only; the Input System package is not installed). Default Unity axes map both WASD and arrow keys to the same Horizontal/Vertical axis, which would make players fight over one axis. <code>PlayerInputReader</code> uses explicit <code>KeyCode</code> checks per player instead, keeping both players completely independent with zero package migration risk. Keyboard ghosting is a hardware limit of cheap keyboards, noted in How to Play and our test report.</div></div>
+<div class="qa"><div class="q">Q3. Why Rigidbody arcade physics and no WheelCollider?</div><div class="a">SkyRoads-style floating tracks need predictable jumps, landings and recoverable falls. A WheelCollider simulation would add suspension/traction complexity and make small modular gaps hard to tune. Instead <code>CarController</code> uses <code>Rigidbody.AddForce</code> along <code>transform.forward</code>, <code>MoveRotation</code> around Y scaled by speed, lateral velocity cancellation for arcade grip, downforce, and a short grounded raycast. Freeze Rotation X/Z keeps the car upright; it is real physics (gravity, collisions, momentum), not a kinematic rail or artificial ground snap.</div></div>
+<div class="qa"><div class="q">Q4. How do you prove there is no procedural World Builder / Scene Generator?</div><div class="a">Every scene GameObject is a real, saved object visible in the Hierarchy, assembled in the Unity Editor from imported Kenney FBX pieces. A grep of <code>Assets/Scripts/*.cs</code> for <code>Instantiate</code>, <code>CreatePrimitive</code> and <code>AddComponent&lt;</code> returns zero matches — the 20 shipped scripts contain no level, road or vehicle spawning code. Development-time Editor commands only configured components and transforms; they are not in the project.</div></div>
+
+<h3>Checkpoints, Laps &amp; Respawn</h3>
+<div class="qa"><div class="q">Q5. How does the checkpoint system prevent skipping sections or farming laps?</div><div class="a"><code>CarProgress</code> holds <code>nextExpectedIndex</code>, initialized to 1 (first intermediate). <code>PassCheckpoint</code> only accepts <code>index == nextExpectedIndex</code>; all other indices are ignored. Gate 0 (start/finish) increments a lap <em>only</em> when <code>nextExpectedIndex == 0</code>, which happens only after the last intermediate. A lenient direction check in <code>Checkpoint</code> also rejects backwards crossings. Therefore neither shortcuts nor reversing over the finish line can produce a lap.</div></div>
+<div class="qa"><div class="q">Q6. What actually caused the "always respawn at start" bug you fixed?</div><div class="a">Two compounding mistakes, found by reconstructing the loop from road tile transforms: (1) Track 1's <code>Checkpoint_4</code> had been placed at <code>(0,32)</code>, after the finish at <code>(0,5)</code>. Because checkpoints must be passed in order, that first encountered gate (order 4) was rejected and the ordered sequence could never complete, leaving <code>LastRespawnPoint</code> at the start gate. (2) The assigned respawn transforms were stale coordinates from an older, larger layout (e.g. CP1 gate <code>(25,55)</code> &rarr; respawn <code>(47,110)</code>, ~60 m off the real road), so even successful checkpoints would respawn into the void. Moving CP4 before the finish, aligning every gate/respawn to the true road mesh centre, and verifying with support rays + overlap checks fixed it. This is why we emphasize that ordering logic and safe respawn geometry are both required.</div></div>
+<div class="qa"><div class="q">Q7. Why do you check "5 unit offset" on Kenney road tiles?</div><div class="a">The Kenney road FBX pivot is not at the mesh centre; the mesh sits roughly 5 units away along the tile's local +X and the offset rotates with the GameObject's Y rotation. Placing gates or respawns at the tile pivot coordinate can miss the driving surface by 5 m. We derived the offset from the tile rotations and then verified final positions with three downward raycasts and a car-sized <code>OverlapBox</code> — every respawn now has 3/3 road support and zero obstacle overlap.</div></div>
+<div class="qa"><div class="q">Q8. What triggers a respawn and why is there a grace period?</div><div class="a"><code>CarRespawn</code> checks three conditions: absolute fall below <code>y=-12</code>, dropping 8 m below the current respawn height while <em>airborne</em>, or being airborne ≥4 s while below respawn height −2 m. Requiring airborne for the relative-drop check prevents falsely teleporting a car that is legitimately driving on a lower road section. After the reset, <code>respawnGraceTime = 1.5 s</code> suppresses checks so a car dropping out of the respawn position cannot immediately retrigger. Before the first checkpoint, each car returns to its own captured grid pose, so P1 and P2 do not stack on one shared point.</div></div>
+<div class="qa"><div class="q">Q9. Why do you validate checkpoint order indices in RaceManager?</div><div class="a">It builds an array sized to the number of hand-placed <code>Checkpoint</code> components and rejects negative, duplicate or out-of-range <code>orderIndex</code> values with a clear <code>Debug.LogError</code>, preventing silent progression bugs if a level editor mis-numbers a gate during scene assembly.</div></div>
+
+<h3>Split-screen, Power-ups &amp; Effects</h3>
+<div class="qa"><div class="q">Q10. How does horizontal split-screen work and why does P1 get y = 0.5?</div><div class="a"><code>Camera.rect</code> uses viewport coordinates whose origin <code>(0,0)</code> is the <em>bottom-left</em> corner. So the upper half is <code>Rect(0, 0.5, 1, 0.5)</code> (P1) and the lower half is <code>Rect(0, 0, 1, 0.5)</code> (P2). A checkbox <code>horizontalSplit</code> can restore the older vertical left/right layout. HUD panels are anchored at <code>(-560, ±430)</code> in the 1920×1080 reference Canvas so neither overlays its player's car, and P2's <code>AudioListener</code> is disabled to avoid Unity's multiple-listener error.</div></div>
+<div class="qa"><div class="q">Q11. How do the power-ups affect gameplay and why is nitro banked?</div><div class="a"><code>PowerUpState</code> composes all active multipliers once per frame into <code>CarController.SpeedMultiplier</code>: nitro 1.55×, speed pad 1.75×, slow trap 0.55×. Banking nitro (pickup adds 3 s up to 9 s; hold Shift to spend it) turns a passive pickup into a player-controlled ability that can be saved for a jump or straight, and makes HUD/particle feedback unambiguous: flames and "Nitro Xs" show only while actively spending, "Nitro ready Xs" while banked. Shield (6 s) clears and blocks slow traps; a shielded car does not consume the slow-trap tile, so the opponent can still hit it.</div></div>
+<div class="qa"><div class="q">Q12. How are the two Particle Systems tied to gameplay?</div><div class="a"><code>NitroFlames</code> watches <code>PowerUpState.NitroActive</code> and switches <code>emission.rateOverTime</code> on two exhaust systems (orange, local space). <code>TireSmoke</code> watches <code>CarController.IsGrounded</code>, <code>SpeedKmh ≥ 12</code> and steering or braking from <code>PlayerInputReader</code>, switching two world-space smoke systems on. Both configure their systems in <code>Awake()</code> to prevent pink default particles, and both are real functional VFX rather than decoration.</div></div>
+<div class="qa"><div class="q">Q13. How does audio respond to gameplay?</div><div class="a"><code>EngineAudio</code> maps speed to pitch/volume of a looped engine clip; <code>EffectAudio</code> subscribes to gameplay events for pickup, collision, respawn, jump, nitro, blocked, countdown and victory. Only Player 1's <code>EffectAudio</code> plays global countdown/victory sounds so they are not doubled, and all AudioSources are 2D (<code>spatialBlend=0</code>) so both players' sounds remain audible with a single listener.</div></div>
+
+<h3>Testing, Tools &amp; Team</h3>
+<div class="qa"><div class="q">Q14. Did you actually test it? What passed and what is not claimed?</div><div class="a">Compile: 0 errors. Unity console: 0 errors after harness removal. <code>manage_scene validate</code>: 0 issues on all three track scenes. A 14-assertion edit-mode test verified <code>CarProgress</code> ordering, 3-lap finish, out-of-order rejection and early-finish rejection. A temporary Play-mode self-test (removed afterward) logged the real scene sequence <code>1,2,3,4,0</code>, 3 laps &rarr; winner P1, and P2 dropped to <code>y=-30</code> respawning at its grid pose. Every respawn point passed 3/3 support rays and zero obstacle overlap; screenshots verified the split-screen and forest; Windows build succeeded with 0 errors/warnings and launched. We do <em>not</em> claim a full human two-keyboard race was performed — that is listed as recommended before submission, along with keyboard ghosting checks.</div></div>
+<div class="qa"><div class="q">Q15. What was the hardest bug and how did you diagnose it?</div><div class="a">The checkpoint/respawn failure. Instead of guessing, we dumped every road tile, gate transform, respawn transform and <code>OverlapBox</code> result from the Editor, reconstructed the loop direction, and discovered the misplaced <code>Checkpoint_4</code> plus stale respawn coordinates and the 5-unit FBX pivot offset. Then we fixed the scene data, re-verified geometry with raycasts/overlaps, and proved the logic with both an edit-mode assertion suite and a Play-mode self-test.</div></div>
+<div class="qa"><div class="q">Q16. Why did you use Unity MCP during development? Is it shipped?</div><div class="a">Unity MCP was used as an Editor automation bridge to inspect scenes, set Inspector properties, place explicitly specified objects and capture screenshots — equivalent to clicking in the Editor, and it left no generator script in <code>Assets/Scripts/</code>. It is a development tool in <code>Packages/manifest.json</code>, not a runtime gameplay dependency. Note: Play-mode <code>execute_code</code> occasionally dropped the plugin WebSocket; runtime verification was therefore done with a temporary self-contained MonoBehaviour whose <code>Debug.Log</code> output was read from <code>Editor.log</code>, then deleted.</div></div>
+<div class="qa"><div class="q">Q17. What would you improve with more time?</div><div class="a">Move the start grid back ~4 m to reduce visual clutter from the funnel/barrier slabs at launch; add controller support using the Input System package with two device bindings; add a live mini-map; add a shield aura particle effect; and run a full human playthrough of both tracks with itemized timing. None of these are required by the specification.</div></div>
+
+<h2 class="sec" id="tests">7. Testing &amp; Verification Record</h2>
+<table>
+  <tr><th>Check</th><th>Method</th><th>Result</th></tr>
+  <tr><td>Compilation</td><td><code>dotnet build Assembly-CSharp.csproj</code> + Unity refresh</td><td>0 errors</td></tr>
+  <tr><td>Console / scene integrity</td><td>Unity console + <code>manage_scene validate</code> on Track1, Track2, TestTrack, MainMenu</td><td>0 errors, 0 missing scripts, 0 broken prefabs</td></tr>
+  <tr><td>Checkpoint order &amp; lap logic</td><td>14 edit-mode assertions on <code>CarProgress.Initialize/PassCheckpoint</code></td><td>14/14 PASS</td></tr>
+  <tr><td>Full race + fall respawn in actual scene</td><td>Temporary Play-mode self-test (removed after run)</td><td>Sequence <code>1,2,3,4,0</code>; 3 laps &rarr; Winner P1; P2 dropped to <code>y=-30</code> returned to <code>(2.0,0.2,2.0)</code> — ALL PASS</td></tr>
+  <tr><td>Gate &amp; respawn geometry</td><td><code>Physics.OverlapBox</code> road hits; 3 downward rays per respawn; blocker checks</td><td>All gates overlap road; all respawns 3/3 supported, 0 blockers</td></tr>
+  <tr><td>Visuals</td><td>Split-screen + forest screenshots (<code>Assets/Screenshots/</code>)</td><td>Confirmed horizontal split, corner HUDs, daylight forest, islands</td></tr>
+  <tr><td>Standalone build</td><td>Windows 64-bit <code>Builds/SkyRoadsRacing.exe</code> (80.23 MB) + smoke launch</td><td>Succeeded, 0 errors/0 warnings; process alive &amp; responding</td></tr>
+  <tr><td>Report</td><td><code>Docs/Project2_Report.pdf</code> regenerated</td><td>Exactly 1 A4 page, links + script roles + contributions</td></tr>
+</table>
+<div class="warn"><strong>Honest limitations:</strong> keyboard ghosting is a hardware constraint when many keys are held simultaneously; a full human two-keyboard race per track is still recommended for final sign-off. Track 1 is World 5-3 per the official CS (General) Section 5 table (an earlier stray "5-2" in a generic brief was superseded by that table).</div>
+
+<h2 class="sec" id="roles">8. Team Contributions &amp; Defense Cheat Sheet</h2>
+<p>The official report attributes work to Developer A and Developer B as follows (confirm which member was present for the final follow-up passes before submission):</p>
+<table>
+  <tr><th>Member</th><th>Contributions</th><th>Scripts to know best</th></tr>
+  <tr><td><strong>Developer A</strong></td><td>Project setup, folders, .gitignore, Git LFS, Kenney asset imports, Unity MCP integration; car input + Rigidbody controller; split-screen cameras; checkpoints/respawn/laps/RaceManager; power-up core; car prefabs and hand-built <code>TestTrack.unity</code>.</td><td><code>PlayerInputReader</code>, <code>CarController</code>, <code>SplitScreenFollowCamera</code>, <code>Checkpoint</code>, <code>CarProgress</code>, <code>CarRespawn</code>, <code>RaceManager</code>, <code>PowerUp*</code>, <code>JumpPad</code></td></tr>
+  <tr><td><strong>Developer B</strong></td><td>Verified Dev A's systems (fixed finish-line lap counting); built <code>MainMenu</code>, <code>Track1_World5_3</code>, <code>Track2_World6_1</code>; UI/HUD/menus; SFX &amp; particle VFX; synthesized audio; PDF report and review log; follow-up passes (jump/nitro keys, horizontal split, Speed Pad, countdown, checkpoint/respawn root-cause fix, edge cases, forest conversion, final build).</td><td><code>MenuNavigation</code>, <code>MenuButton</code>, <code>RaceHUD</code>, <code>RaceUIController</code>, <code>EngineAudio</code>, <code>EffectAudio</code>, <code>NitroFlames</code>, <code>TireSmoke</code>, <code>SpeedPad</code></td></tr>
+</table>
+<h3>How to present a script in 30 seconds</h3>
+<ol>
+  <li><strong>Name &amp; responsibility:</strong> "This is <code>CarProgress</code>; it owns one car's checkpoint order, lap count, race time and last respawn point."</li>
+  <li><strong>Inputs/outputs:</strong> "It is initialized by <code>RaceManager</code> with an ordered respawn array, receives <code>PassCheckpoint</code> from <code>Checkpoint</code> triggers, and raises <code>LapCompleted</code> / <code>RaceFinished</code>."</li>
+  <li><strong>Key invariant:</strong> "Only <code>index == nextExpectedIndex</code> is accepted and gate 0 counts a lap only when <code>nextExpectedIndex == 0</code>, so players cannot skip checkpoints."</li>
+  <li><strong>Where to inspect:</strong> "In Unity, select <code>Car_P1</code> in the Hierarchy to see the component and its serialized fields."</li>
+</ol>
+
+<p style="margin-top:34px;color:var(--muted);font-size:12.5px;">Supporting documents in this repository: <code>Docs/Project2_Report.pdf</code> (1-page report), <code>Docs/ASSET_MANIFEST.md</code> (exact asset sources/licenses), <code>Docs/SPEC_AUDIT.md</code> (requirement mapping), <code>HANDOFF.md</code> (full technical handoff), <code>REVIEW_LOG.md</code> (step-by-step verification log), <code>PROGRESS.md</code> (checklist).</p>
+
+</main>
+</div>
+</body>
+</html>
