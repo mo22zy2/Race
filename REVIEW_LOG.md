@@ -210,3 +210,13 @@ User report: could drive through blocking objects; falling off did not respawn; 
 - **Jump (`CarController` + prefabs):** `jumpForce` 9 → 5.2 m/s (≈1.4 m apex vs ≈4.1 m). JumpPad impulse unchanged (gap-sized).
 - **Verification:** `dotnet build` 0 errors; Unity console clean; both scenes validate clean. Play mode (Track 1): teleported P1 to `(0, −20, 60)` → respawned and settled at `(0.07, 0.15, 6.69)` near the start respawn; runtime readback `jumpForce=5.2`, `fallThresholdY=−12`; downward raycasts hit `T1_Funnel_L2`, `T1_Funnel_R2`, `T1_Right_Cube3` as solid non-trigger colliders (Bottom_Gate1 ray passes its frame opening to the road tile, as expected for a gate mesh).
 - **Build:** standalone exe rebuilt after the fixes.
+
+---
+
+## Step 11 — Official-Spec Audit (CS General Sec 5) + Environment
+Status: **DONE**
+
+- Official brief table confirms Sec 5 = World 5-3 + World 6-1 (matches built scenes). Wrote `Docs/SPEC_AUDIT.md` mapping every mandatory and 6-mark requirement to evidence; all DONE, with the human two-keyboard playthrough and keyboard ghosting noted as honest limitations. No-generator check: grep of `Assets/Scripts/*.cs` for `Instantiate|CreatePrimitive|AddComponent<` returns nothing (20 runtime scripts).
+- **Environment:** downloaded Kenney Space Kit (CC0) `spacekit_2.0.zip` via the OpenGameArt mirror of kenney.nl, extracted the 153 FBX models + `License.txt` to `Assets/Models/Kenney_SpaceKit/`, refreshed Unity (only benign duplicate-mesh-name importer warnings). Placed 14 pieces per scene in the Editor under `Environment` roots (Track1/Track2/TestTrack): rock_largeA/B, rocks_smallA/B, rock_crystals(LargeA/B), satelliteDish_large ×2, hangar_smallA — far/below the road; initial scales read as specks in the first screenshot (`verify_track1_horizontal2-1.png`), so all were scaled up 3× (6–24) and re-shot (`verify_track1_horizontal2-2.png`): rock formations and a satellite dish now read clearly around the start straight.
+- **Docs/report:** `Docs/ASSET_MANIFEST.md` Space Kit row added; report HTML gained the Space Kit source row, corrected `CarRespawn` role, and an environment mention — first PDF regen overflowed to 2 pages, CSS was tightened (8.1 pt / 1.17 leading) and the PDF re-verified at exactly 1 page.
+- **Verification:** Track1/Track2 `manage_scene validate` clean; console only the MCP WebSocket editor warning; standalone exe rebuilt after environment placement.

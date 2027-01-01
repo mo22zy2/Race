@@ -8,8 +8,8 @@
   * { box-sizing: border-box; }
   body {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 8.5pt;
-    line-height: 1.24;
+    font-size: 8.1pt;
+    line-height: 1.17;
     color: #1e293b;
     margin: 0;
   }
@@ -39,7 +39,7 @@
     color: #0f172a;
     border-left: 3px solid #2563eb;
     padding-left: 6px;
-    margin: 6px 0 3px 0;
+    margin: 4px 0 2px 0;
   }
   p { margin: 1px 0 3px 0; }
   ul { margin: 2px 0 3px 15px; padding: 0; }
@@ -117,6 +117,11 @@
     <td><code>raceCarRed.fbx</code>, <code>raceCarGreen.fbx</code>, modular roads, corners, ramps, barriers, and flags.</td>
   </tr>
   <tr>
+    <td><strong>Kenney Space Kit (CC0)</strong></td>
+    <td><a href="https://kenney.nl/assets/space-kit">kenney.nl/assets/space-kit</a></td>
+    <td>Environment dressing in <code>Assets/Models/Kenney_SpaceKit/</code>: rocks, crystal formations, satellite dishes, hangar placed around both tracks.</td>
+  </tr>
+  <tr>
     <td><strong>Custom SFX Audio</strong></td>
     <td>Original synthesized WAV files (<code>Assets/Audio/</code>)</td>
     <td><code>engine_loop.wav</code>, <code>pickup.wav</code>, <code>collision.wav</code>, <code>respawn.wav</code>, <code>jump.wav</code>, <code>nitro.wav</code>, <code>countdown.wav</code>, <code>victory.wav</code> (royalty-free / original).</td>
@@ -137,7 +142,7 @@
     <tr><td><code>SplitScreenFollowCamera</code></td><td>Assigns horizontal viewport halves (P1 top, P2 bottom; legacy vertical optional), smooth follow/snap, disables duplicate <code>AudioListener</code>.</td></tr>
     <tr><td><code>Checkpoint</code></td><td>Trigger gate registering ordered checkpoint passage and supplying a safe respawn transform.</td></tr>
     <tr><td><code>CarProgress</code></td><td>Validates checkpoint order, counts laps, tracks race time, progress score, and finish events.</td></tr>
-    <tr><td><code>CarRespawn</code></td><td>Detects falls below threshold Y and resets the car &amp; camera to the last checkpoint.</td></tr>
+    <tr><td><code>CarRespawn</code></td><td>Respawns the car &amp; camera at the last checkpoint on a fall (absolute, relative-drop, or long-airborne triggers).</td></tr>
     <tr><td><code>RaceManager</code></td><td>3-2-1 start countdown (controls locked, beep events), live positions, display laps, timer, finish control lock, winner events.</td></tr>
     <tr><td><code>PowerUpType</code></td><td>Enum defining <code>Nitro</code>, <code>Shield</code>, <code>SlowTrap</code>, and <code>SpeedPad</code>.</td></tr>
     <tr><td><code>PowerUpState</code></td><td>Per-car timers and one composed speed multiplier: banked nitro spent while Shift held, shield vs slow trap, speed-pad boost.</td></tr>
@@ -162,7 +167,7 @@
 <ul>
   <li><strong>Scenes:</strong> <code>MainMenu</code> (Start Race, Track Selection, How to Play, Quit), <code>Track1_World5_3</code> (S-curve funnel, gaps, barriers, tunnel gauntlet), <code>Track2_World6_1</code> (twin side rails, speed field, central diamond gap), and <code>TestTrack</code> (Dev A baseline loop).</li>
   <li><strong>Gameplay &amp; UI:</strong> Horizontal 2-player split-screen, 3-2-1 countdown, ordered checkpoints &amp; automatic fall respawn, 5 interactive power-ups/pads (banked Nitro spent with Shift, Shield, Slow Trap, Jump Pad, Speed Pad), Pause menu (Escape), Winner/Loser screen with Race Again &amp; Main Menu buttons.</li>
-  <li><strong>Manual Scene Construction:</strong> All scenes and car prefabs (<code>Car_P1.prefab</code>, <code>Car_P2.prefab</code>) were assembled inside the Unity Editor using imported Kenney 3D models. Zero procedural level or scene-generator scripts were used.</li>
+  <li><strong>Manual Scene Construction:</strong> All scenes and car prefabs (<code>Car_P1.prefab</code>, <code>Car_P2.prefab</code>) were assembled inside the Unity Editor using imported Kenney Racing Kit models (cars/tracks) plus Space Kit environment props (rocks, crystals, satellite dishes, hangar). Zero procedural level or scene-generator scripts were used.</li>
 </ul>
 
 <h2>4. Team Member Contributions</h2>

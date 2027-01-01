@@ -105,6 +105,20 @@
 - Fixed during Dev B verification: `CarProgress.PassCheckpoint` originally checked `index == nextExpectedIndex` before the finish-line case; since both are `0` at the finish gate, laps never counted. Finish-line handling now runs first, and a 3-lap win + winner control lock was verified at runtime in `TestTrack`.
 - Unity MCP WebSocket can drop while the Editor is unfocused/locked; reconnect is automatic, and a fresh Editor launch restores Play-mode responsiveness.
 
+## Session audit — 2027-01-01
+- User identified as Mohamed and authorized handling both Dev A and Dev B scopes sequentially.
+- Read `AGENTS.md`, this handoff, and the pasted project brief before acting.
+- Workspace audit confirmed Unity `2022.3.62f2`, the five scene files, both Kenney car prefabs, the gameplay/UI/audio/VFX scripts, the standalone build, and the one-page PDF are present.
+- `Docs/Project2_Report.pdf` verified as one A4 page.
+- `Builds/SkyRoadsRacing.exe` smoke-launched and remained running for 7 seconds; the test process was then stopped normally.
+- Live Unity validation was not repeated in this session because the Unity MCP editor session was disconnected. Do not treat new runtime tests as passed until the Editor reconnects and the Console/scenes are checked.
+- After reconnecting, sequential validation reported `0` issues, `0` missing scripts, and `0` broken prefabs for `MainMenu`, `TestTrack`, `Track1_World5_3`, and `Track2_World6_1`.
+- All 20 scripts were validated with `0` errors. The validator reports heuristic warnings in `CarController`, `EngineAudio`, `MenuButton`, `PowerUpState`, `RaceHUD`, `RaceManager`, `RaceUIController`, and `SpeedPad` (allocation/null-check/performance suggestions); these are not compiler errors and no behavior was changed during this audit.
+- `Track2_World6_1` entered Play mode for 7 seconds and produced 0 console errors/warnings. A later multi-scene smoke sequence caused the known MCP transport timeout; the editor connection did not recover before handoff.
+- Final Windows standalone rebuild completed successfully from the current project: `Builds/SkyRoadsRacing.exe`, 73.88 MB total, 0 build errors, 0 build warnings, duration 71.3 seconds.
+- The rebuilt standalone remained running for 7 seconds during smoke launch and was then stopped normally.
+- The pasted brief requests World 5-2, but `AGENTS.md`, `PROGRESS.md`, the existing scenes, and the report specify World 5-3. Existing World 5-3 work is preserved; a 5-2 replacement requires user-provided reference screenshots and a new hand-built scene.
+
 ## Next
 - Dev B: manual Play-mode verification of TestTrack; then Track 1 (SkyRoads 5-3) and Track 2 (SkyRoads 6-1) once the user supplies screenshots; menus, HUD, SFX, VFX, build and 1-page PDF report. See `PROGRESS.md` for the full requirement checklist.
 
@@ -203,3 +217,10 @@ Root causes found by audit (Editor inspection + Play-mode test):
 - **Jump too big:** player `jumpForce` 9 m/s (≈4.1 m apex) reduced to **5.2 m/s (≈1.4 m apex)** in both car prefabs (script default updated too). JumpPad launch (13 m/s + forward boost) intentionally unchanged — it is sized for track gaps.
 
 Verification: Play-mode teleport test on Track 1 — P1 moved to `(0, -20, 60)` respawned to the start respawn and settled on the road at `(0.07, 0.15, 6.69)`; runtime fields read back `jumpForce=5.2`, `fallThresholdY=-12`; both track scenes re-validated clean, console empty; standalone exe rebuilt.
+
+## Spec audit + environment pass (official Project 2 brief, CS General Sec 5)
+
+- Official table confirms **Track 1 = 5-3, Track 2 = 6-1** for CS (General) Sec 5 — matches the built scenes. Full requirement-by-requirement mapping (mandatory + 6-mark tasks) is in `Docs/SPEC_AUDIT.md`; every item is DONE except the still-recommended human two-keyboard playthrough. Verified again this pass: no shipped script instantiates/creates scene content (`Instantiate`/`CreatePrimitive`/`AddComponent` grep over `Assets/Scripts/` is empty — 20 small runtime scripts only).
+- **Environment added:** Kenney Space Kit (CC0, https://kenney.nl/assets/space-kit via OpenGameArt mirror) imported to `Assets/Models/Kenney_SpaceKit/` (153 FBX + License.txt). In the Editor, 14 environment pieces per track scene were placed under a new `Environment` root in `Track1_World5_3`, `Track2_World6_1`, and `TestTrack`: large/small rocks and crystal formations below/around the floating track (scales 6–24, placed ≥25 m below/outside the road so the respawn triggers make them unreachable), two `satelliteDish_large` landmarks, and a `hangar_smallA`. Scenes validated clean; Play screenshot `Assets/Screenshots/verify_track1_horizontal2-2.png` shows rocks/dish around the start straight with materials rendering correctly.
+- `Docs/ASSET_MANIFEST.md` gained the Space Kit row (exact source + CC0). Report HTML/PDF updated with the Space Kit source row and corrected `CarRespawn` role; CSS tightened so the PDF is verified at exactly 1 page.
+- Standalone exe rebuilt after the environment pass.

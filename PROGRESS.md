@@ -50,6 +50,7 @@ Engine: Unity 2022.3.62f2 LTS (URP 14.0.12) · Skills: Dev A then Dev B (sequent
 ## Assets imported (CC0)
 - `https://kenney.nl/assets/car-kit` → `Assets/Models/Kenney_CarKit/`
 - `https://kenney.nl/assets/racing-kit` → `Assets/Models/Kenney_RacingKit/`
+- `https://kenney.nl/assets/space-kit` (via OpenGameArt mirror) → `Assets/Models/Kenney_SpaceKit/` — environment dressing (rocks, crystals, satellite dishes, hangar) placed under `Environment` roots in all track scenes. Full spec mapping: `Docs/SPEC_AUDIT.md`
 
 ## Known issues
 - Unity MCP WebSocket can drop during Play mode; it reconnects automatically. Use Editor UI / Play mode for gameplay testing.
