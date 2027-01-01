@@ -196,3 +196,17 @@ Scope taken from the Phase 1 audit: player jump + player-activated nitro input, 
 - **Verification:** `dotnet build` 0 errors; Unity console clean; `manage_scene validate` 0 issues on Track1/Track2/MainMenu; Play-mode runtime snippet on Track1 confirmed horizontal camera rects, countdown lock/unlock with `RaceTime` advancing, nitro banking (one `Apply(Nitro)` → 3.0 s banked, charge 0.33), `ApplySpeedPad` timer, SpeedPad present; screenshots `Assets/Screenshots/verify_track1_horizontal.png` (HUD occlusion spotted) and `verify_track1_horizontal2.png` (countdown "3", corner HUDs, yellow SpeedPad on road) after fixing HUD positions.
 - **Build:** Windows standalone rebuilt — `Builds/SkyRoadsRacing.exe` SUCCEEDED (79.63 MB, 0 errors, 0 warnings); exe smoke-launched 7 s (alive/responding, then stopped; menu clicks in exe not exercised).
 - **Docs:** `Docs/ASSET_MANIFEST.md` added; report HTML updated (20 scripts incl. `SpeedPad`) and PDF regenerated at exactly 1 page; `HANDOFF.md` follow-up section + `PROGRESS.md` updated.
+
+---
+
+## Step 10 — Bugfixes: Pass-Through Blockers, Respawn, Jump Height
+Status: **DONE**
+
+User report: could drive through blocking objects; falling off did not respawn; jump too big.
+
+- **Audit (Editor):** Track 1 had 9 blocker meshes and Track 2 had 15 `MeshRenderer`s with no `Collider` (start funnels `*_Funnel_L2/R2`, `T1_Bottom_Gate1-3`, `T1_Right_Cube3`, tunnel arches, Track 2 rails/fences/walls/gates). Respawn wiring (checkpoint respawn points, car start points) was intact in all scenes; the only trigger was `y < -25`.
+- **Colliders:** added a `MeshCollider` using each object's shared mesh to all 24 meshes in the Editor; saved both track scenes. TestTrack needed none.
+- **Respawn (`CarRespawn.cs`):** triggers are now (a) `y < fallThresholdY`, (b) `y < respawnPoint.y − fallDropBelowRespawn` (8 m), or (c) airborne ≥ 4 s while below respawn height − 2 m; fallback to captured spawn pose via new `CarController.ResetToPose` when no checkpoint/start transform exists. Prefab `fallThresholdY` retuned −25 → −12.
+- **Jump (`CarController` + prefabs):** `jumpForce` 9 → 5.2 m/s (≈1.4 m apex vs ≈4.1 m). JumpPad impulse unchanged (gap-sized).
+- **Verification:** `dotnet build` 0 errors; Unity console clean; both scenes validate clean. Play mode (Track 1): teleported P1 to `(0, −20, 60)` → respawned and settled at `(0.07, 0.15, 6.69)` near the start respawn; runtime readback `jumpForce=5.2`, `fallThresholdY=−12`; downward raycasts hit `T1_Funnel_L2`, `T1_Funnel_R2`, `T1_Right_Cube3` as solid non-trigger colliders (Bottom_Gate1 ray passes its frame opening to the road tile, as expected for a gate mesh).
+- **Build:** standalone exe rebuilt after the fixes.

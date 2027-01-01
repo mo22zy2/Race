@@ -194,3 +194,12 @@ Decisions taken (override by telling the next session explicitly):
 
 ### Contributions (report attribution)
 - Follow-up pass was implemented in one “do everything” session covering Dev B–scope areas (power-ups, HUD/split-screen, SFX, countdown, build, docs). The report lists it under Developer B; **confirm/correct attribution before submission** — the session did not establish which team member was at the keyboard.
+
+## Bugfix pass (user-reported: pass-through blockers, no respawn, oversized jump)
+
+Root causes found by audit (Editor inspection + Play-mode test):
+- **Blockers had no colliders:** Track 1 had 9 meshes and Track 2 had 15 with `MeshRenderer` but no `Collider` (start-funnel pieces, bottom gates/walls, right-side cubes/gates, rails/fences, tunnel arches). Cars drove straight through them. A `MeshCollider` (shared mesh) was added to each in the Editor and scenes re-saved (9 in `Track1_World5_3`, 15 in `Track2_World6_1`; TestTrack needed none). Raycast verification: `T1_Funnel_L2/R2`, `T1_Right_Cube3` now hit solid non-trigger colliders.
+- **Respawn never triggered in practice:** wiring was correct, but the only trigger was absolute `y < -25` — a long free-fall, and landing on below-road debris (e.g. start flag geometry at y ≈ -7.5) meant the threshold was never crossed. `CarRespawn` now also respawns when the car drops `fallDropBelowRespawn` (8 m) below its current respawn point, or stays airborne ≥ `maxAirborneTime` (4 s) below respawn height − 2 m; falls back to the captured spawn pose (`CarController.ResetToPose`) if no respawn/start transform is assigned. Prefab `fallThresholdY` retuned to -12.
+- **Jump too big:** player `jumpForce` 9 m/s (≈4.1 m apex) reduced to **5.2 m/s (≈1.4 m apex)** in both car prefabs (script default updated too). JumpPad launch (13 m/s + forward boost) intentionally unchanged — it is sized for track gaps.
+
+Verification: Play-mode teleport test on Track 1 — P1 moved to `(0, -20, 60)` respawned to the start respawn and settled on the road at `(0.07, 0.15, 6.69)`; runtime fields read back `jumpForce=5.2`, `fallThresholdY=-12`; both track scenes re-validated clean, console empty; standalone exe rebuilt.

@@ -5041,7 +5041,7 @@ MonoBehaviour:
   brakeForce: 55
   turnRate: 115
   lateralGrip: 8
-  jumpForce: 9
+  jumpForce: 5.2
   jumpBufferTime: 0.15
   airDriveFactor: 0.25
   airSteerFactor: 0.35
@@ -5076,8 +5076,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   startPoint: {fileID: 2151390648105557367}
-  fallThresholdY: -25
+  fallThresholdY: -12
   respawnDelay: 0.5
+  fallDropBelowRespawn: 8
+  maxAirborneTime: 4
 --- !u!114 &973242243612911670
 MonoBehaviour:
   m_ObjectHideFlags: 0

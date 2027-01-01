@@ -21,7 +21,7 @@ namespace Racing
         [SerializeField] private float lateralGrip = 8f;
 
         [Header("Jump & air control")]
-        [SerializeField] private float jumpForce = 9f;
+        [SerializeField] private float jumpForce = 5.2f;
         [SerializeField] private float jumpBufferTime = 0.15f;
         [SerializeField] private float airDriveFactor = 0.25f;
         [SerializeField] private float airSteerFactor = 0.35f;
@@ -166,6 +166,16 @@ namespace Racing
         {
             rb.AddForce(impulse, ForceMode.VelocityChange);
             Jumped?.Invoke(this);
+        }
+
+        /// <summary>Resets velocity and places the car at an explicit position/rotation (respawn fallback).</summary>
+        public void ResetToPose(Vector3 position, Quaternion rotation)
+        {
+            rb.velocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+            rb.position = position;
+            rb.rotation = rotation;
+            transform.SetPositionAndRotation(position, rotation);
         }
 
         /// <summary>Resets velocity and places the car at a checkpoint or start position.</summary>
